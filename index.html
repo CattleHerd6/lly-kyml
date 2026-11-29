@@ -85,9 +85,6 @@
       user-select: none;
       -webkit-user-drag: none;
       touch-action: none;
-      /* 视口外卡片跳过内容布局与绘制（2026-11-28）：大图滚动/拖动时只渲染可视区附近的卡片 */
-      content-visibility: auto;
-      contain-intrinsic-size: auto 228px 92px;
     }
     .node-dragging {
       transition: none !important;
@@ -287,6 +284,10 @@
     .port-dot-bottom { left: 50%; bottom: -7px; transform: translateX(-50%); }
     .port-dot-left { left: -7px; top: 50%; transform: translateY(-50%); }
     .port-dot-right { right: -7px; top: 50%; transform: translateY(-50%); }
+    .node-card.node-selected .port-dot-top { top: -8px; }
+    .node-card.node-selected .port-dot-bottom { bottom: -8px; }
+    .node-card.node-selected .port-dot-left { left: -8px; }
+    .node-card.node-selected .port-dot-right { right: -8px; }
     .port-dot-top:hover { transform: translateX(-50%) scale(1.32); background: #4f46e5; box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.32); }
     .port-dot-bottom:hover { transform: translateX(-50%) scale(1.32); background: #4f46e5; box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.32); }
     .port-dot-left:hover { transform: translateY(-50%) scale(1.32); background: #4f46e5; box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.32); }
@@ -1105,6 +1106,9 @@
 
     <!-- Right Actions -->
     <div class="flex items-center gap-1.5">
+      <button id="exportRecordBtn" onclick="openExportRecordModal()" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 hover:text-white text-[12.5px] font-medium flex items-center gap-1 transition" title="导出科研记录（梳理版文字 / 汇报长图 / 白板脉络图）">
+        <span>📤 导出</span>
+      </button>
       <button id="syncNowBtn" onclick="syncNowAll()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-[12.5px] font-medium flex items-center gap-1.5 transition" title="点击立即保存并同步（快捷键 Ctrl+S）">
         <span>☁️ 同步</span>
       </button>
@@ -1768,6 +1772,80 @@
         <div class="flex items-center gap-2">
           <button type="button" onclick="closeEdgeLabelModal()" class="btn-soft px-3.5 py-1.5 rounded-xl text-[13px] text-slate-600">取消</button>
           <button type="button" onclick="saveEdgeLabelModal()" class="btn-primary px-4 py-1.5 rounded-xl text-[13px] text-white font-semibold">保存标注</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 📤 导出记录弹窗（A 梳理文字 / B 汇报长图 / C 白板脉络图，纯离线） ===== -->
+  <div id="exportRecordModal" class="fixed inset-0 bg-slate-900/45 hidden items-center justify-center z-50 p-4" onclick="if(event.target===this) closeExportRecordModal()">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-2xl overflow-hidden flex flex-col" style="max-height: 90vh;">
+      <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between shrink-0">
+        <div>
+          <h3 class="font-bold text-slate-800 text-[15px]">📤 导出科研记录</h3>
+          <p class="text-[12px] text-slate-400">纯离线本地生成 · 支持梳理文字、汇报长图与白板脉络图</p>
+        </div>
+        <button type="button" onclick="closeExportRecordModal()" class="w-7 h-7 rounded-lg hover:bg-slate-100 text-slate-400 hover:text-slate-600 text-[13px] font-bold">✕</button>
+      </div>
+      <div class="p-5 space-y-3.5 overflow-y-auto flex-1 text-[13px]">
+        <!-- 范围与筛选 -->
+        <div class="grid grid-cols-1 gap-3 bg-slate-50 border border-slate-200/80 rounded-xl p-3.5">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <label for="exportScopeSelect" class="text-[12.5px] font-semibold text-slate-700 shrink-0">导出范围：</label>
+            <select id="exportScopeSelect" onchange="refreshExportPreview()" class="flex-1 min-w-0 border border-slate-300 rounded-lg px-2.5 py-1.5 text-[13px] bg-white text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
+            <span id="exportSummaryBadge" class="text-[12px] text-indigo-700 bg-indigo-50 border border-indigo-200/70 px-2.5 py-1 rounded-lg font-medium shrink-0">0 条记录</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-3 text-[12.5px] text-slate-600">
+            <label class="flex items-center gap-1.5 cursor-pointer"><input id="exportIncDone" type="checkbox" checked onchange="refreshExportPreview()" class="rounded text-indigo-600" /><span>含已完成</span></label>
+            <label class="flex items-center gap-1.5 cursor-pointer"><input id="exportIncSubtasks" type="checkbox" checked onchange="refreshExportPreview()" class="rounded text-indigo-600" /><span>含子步骤</span></label>
+            <label class="flex items-center gap-1.5 cursor-pointer"><input id="exportIncNotes" type="checkbox" checked onchange="refreshExportPreview()" class="rounded text-indigo-600" /><span>含备注</span></label>
+            <label class="flex items-center gap-1.5 cursor-pointer"><input id="exportIncDeps" type="checkbox" checked onchange="refreshExportPreview()" class="rounded text-indigo-600" /><span>含前置依赖</span></label>
+            <label class="flex items-center gap-1.5 cursor-pointer"><input id="exportIncExtras" type="checkbox" onchange="refreshExportPreview()" class="rounded text-indigo-600" /><span>附倒计日与置顶便签</span></label>
+          </div>
+        </div>
+
+        <!-- 实时文字梳理预览 -->
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-[12.5px] font-semibold text-slate-700">梳理版内容预览（Markdown / 纯文本）</span>
+            <span class="text-[11.5px] text-slate-400">可全选手动微调后再复制</span>
+          </div>
+          <textarea id="exportPreviewText" rows="9" class="w-full text-[12.5px] font-mono bg-slate-50 focus:bg-white border border-slate-200 rounded-xl p-3 text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-none"></textarea>
+        </div>
+
+        <!-- 三大导出方式卡片 -->
+        <div class="grid grid-cols-1 gap-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl border border-slate-200/80 bg-white">
+            <div class="min-w-0">
+              <div class="font-semibold text-slate-800 text-[13px]">A. 梳理版文字（周报 / 存档 / 润色）</div>
+              <div class="text-[11.5px] text-slate-400">按课题与状态整理好结构，直接粘贴发群或存进 Obsidian / Word</div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" onclick="copyExportMarkdown()" class="btn-soft px-3 py-1.5 rounded-lg text-[12.5px] text-slate-700 font-semibold">📋 复制文字</button>
+              <button type="button" onclick="downloadExportMarkdown()" class="btn-primary px-3 py-1.5 rounded-lg text-[12.5px] text-white font-semibold">⬇ 下载 .md</button>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl border border-indigo-200/70 bg-indigo-50/70">
+            <div class="min-w-0">
+              <div class="font-semibold text-slate-800 text-[13px]">B. 梳理版汇报长图（发微信 / 贴 PPT）</div>
+              <div class="text-[11.5px] text-slate-500">自动排版为 2x 高清科研进度卡片长图，含完成率、子步骤与备注</div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" onclick="exportReportPng()" class="btn-primary px-3.5 py-1.5 rounded-lg text-[12.5px] text-white font-semibold">🖼 导出汇报长图 (PNG)</button>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl border border-emerald-200 bg-emerald-50/70">
+            <div class="min-w-0">
+              <div class="font-semibold text-slate-800 text-[13px]">C. 白板脉络原图（实验依赖拓扑）</div>
+              <div class="text-[11.5px] text-slate-500">按画布真实坐标重绘枢纽、卡片与连线标注，自动裁白边、高清不糊</div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" onclick="exportMindmapSvg()" class="btn-soft px-3 py-1.5 rounded-lg text-[12.5px] text-emerald-700 font-semibold">✦ 矢量 SVG</button>
+              <button type="button" onclick="exportMindmapPng()" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[12.5px] font-semibold transition">🗺 导出脉络图 (PNG)</button>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -7227,7 +7305,8 @@
       edgeLabelModal: () => closeEdgeLabelModal(),
       helpGuideModal: () => closeHelpGuideModal(),
       deleteCatModal: () => closeDeleteCatModal(),
-      memoModal: () => closeMemoModal()
+      memoModal: () => closeMemoModal(),
+      exportRecordModal: () => closeExportRecordModal()
     };
     const MODAL_IDS = Object.keys(MODAL_CLOSE_FNS);
     function closeTopModal() {
@@ -10669,6 +10748,844 @@
       }
       if (appState.boardMode === 'quadrant' || appState.boardMode === 'grid') renderRecentTasksList();
     });
+
+    // =========================================================================
+    // 📤 导出记录中心（A 梳理文字 / B 梳理汇报长图 / C 白板脉络图，100% 纯离线）
+    // =========================================================================
+    const EXPORT_COLOR_HEX = {
+      indigo: { accent: '#4f46e5', soft: '#eef2ff', border: '#c7d2fe', text: '#3730a3' },
+      emerald: { accent: '#059669', soft: '#ecfdf5', border: '#a7f3d0', text: '#065f46' },
+      amber: { accent: '#d97706', soft: '#fffbeb', border: '#fde68a', text: '#92400e' },
+      rose: { accent: '#e11d48', soft: '#fff1f2', border: '#fecdd3', text: '#9f1239' },
+      sky: { accent: '#0284c7', soft: '#f0f9ff', border: '#bae6fd', text: '#075985' },
+      violet: { accent: '#7c3aed', soft: '#f5f3ff', border: '#ddd6fe', text: '#5b21b6' },
+      slate: { accent: '#475569', soft: '#f8fafc', border: '#cbd5e1', text: '#334155' }
+    };
+
+    function getExportPalette(colorName) {
+      return EXPORT_COLOR_HEX[colorName] || EXPORT_COLOR_HEX.indigo;
+    }
+
+    function openExportRecordModal() {
+      const modal = document.getElementById('exportRecordModal');
+      const sel = document.getElementById('exportScopeSelect');
+      if (!modal || !sel) return;
+
+      const activeCats = (appState.data.categories || []).filter(c => !c.archived);
+      const curCatId = appState.selectedCategoryId;
+      const curCat = curCatId && curCatId !== 'all' ? activeCats.find(c => c.id === curCatId) : null;
+
+      let opts = '';
+      if (curCat) {
+        opts += `<option value="cat:${curCat.id}">当前课题：${escapeHtml(curCat.name)}</option>`;
+      }
+      opts += `<option value="all">全部活跃课题（${activeCats.length} 个）</option>`;
+      opts += `<option value="recent">仅近期重点（星标 🔥）</option>`;
+      opts += `<option value="doing">仅未完成（进行中 + 待办）</option>`;
+      opts += `<option value="done">仅已完成记录</option>`;
+      activeCats.forEach(c => {
+        if (curCat && c.id === curCat.id) return;
+        opts += `<option value="cat:${c.id}">课题：${escapeHtml(c.name)}</option>`;
+      });
+      sel.innerHTML = opts;
+      sel.value = curCat ? `cat:${curCat.id}` : 'all';
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      refreshExportPreview();
+    }
+
+    function closeExportRecordModal() {
+      const modal = document.getElementById('exportRecordModal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function getExportOptions() {
+      const sel = document.getElementById('exportScopeSelect');
+      return {
+        scope: sel ? sel.value : 'all',
+        incDone: Boolean(document.getElementById('exportIncDone')?.checked),
+        incSubtasks: Boolean(document.getElementById('exportIncSubtasks')?.checked),
+        incNotes: Boolean(document.getElementById('exportIncNotes')?.checked),
+        incDeps: Boolean(document.getElementById('exportIncDeps')?.checked),
+        incExtras: Boolean(document.getElementById('exportIncExtras')?.checked)
+      };
+    }
+
+    function collectExportDataset(opts) {
+      const activeCats = (appState.data.categories || []).filter(c => !c.archived);
+      const activeCatIds = new Set(activeCats.map(c => c.id));
+      let cats = activeCats.slice();
+      let scopeLabel = '全部活跃课题';
+
+      if (opts.scope && opts.scope.startsWith('cat:')) {
+        const cid = opts.scope.slice(4);
+        cats = activeCats.filter(c => c.id === cid);
+        scopeLabel = cats[0] ? `课题「${cats[0].name}」` : '指定课题';
+      } else if (opts.scope === 'recent') {
+        scopeLabel = '近期重点（星标）';
+      } else if (opts.scope === 'doing') {
+        scopeLabel = '未完成工作（进行中 + 待办）';
+      } else if (opts.scope === 'done') {
+        scopeLabel = '已完成记录';
+      }
+
+      const allowedCatIds = new Set(cats.map(c => c.id));
+      const allTasks = (appState.data.tasks || []).filter(t => activeCatIds.has(t.categoryId) && allowedCatIds.has(t.categoryId));
+
+      const filteredTasks = allTasks.filter(t => {
+        if (opts.scope === 'recent' && !t.isRecent) return false;
+        if (opts.scope === 'doing' && t.status === 'done') return false;
+        if (opts.scope === 'done' && t.status !== 'done') return false;
+        if (opts.scope !== 'done' && !opts.incDone && t.status === 'done') return false;
+        return true;
+      });
+
+      const statusRank = { in_progress: 0, todo: 1, done: 2 };
+      const groups = [];
+      cats.forEach(cat => {
+        const list = filteredTasks
+          .filter(t => t.categoryId === cat.id)
+          .sort((a, b) => {
+            const sr = (statusRank[a.status] ?? 9) - (statusRank[b.status] ?? 9);
+            if (sr !== 0) return sr;
+            if (Boolean(b.isRecent) !== Boolean(a.isRecent)) return b.isRecent ? 1 : -1;
+            if (a.dueDate && b.dueDate) return a.dueDate.localeCompare(b.dueDate);
+            if (a.dueDate) return -1;
+            if (b.dueDate) return 1;
+            return (a.y || 0) - (b.y || 0);
+          });
+        if (list.length > 0 || (opts.scope && opts.scope.startsWith('cat:'))) {
+          groups.push({ cat, tasks: list });
+        }
+      });
+
+      const total = filteredTasks.length;
+      const doingCount = filteredTasks.filter(t => t.status === 'in_progress').length;
+      const todoCount = filteredTasks.filter(t => t.status === 'todo').length;
+      const doneCount = filteredTasks.filter(t => t.status === 'done').length;
+
+      const today = getOffsetISODate(0);
+      const countdowns = opts.incExtras
+        ? (appState.data.countdowns || []).filter(c => c && c.date).slice().sort((a, b) => a.date.localeCompare(b.date)).slice(0, 6)
+        : [];
+      const pinnedMemos = opts.incExtras
+        ? (appState.data.memos || []).filter(m => m && m.pinned && String(m.text || '').trim()).slice(0, 6)
+        : [];
+
+      return {
+        today,
+        scopeLabel,
+        groups,
+        tasks: filteredTasks,
+        stats: { total, doingCount, todoCount, doneCount, catCount: groups.length },
+        countdowns,
+        pinnedMemos
+      };
+    }
+
+    function buildExportMarkdown(dataset, opts) {
+      const { today, scopeLabel, groups, stats, countdowns, pinnedMemos } = dataset;
+      const pct = stats.total ? Math.round((stats.doneCount / stats.total) * 100) : 0;
+      const lines = [];
+      lines.push(`# LLY 科研脉络 · 进度梳理（${today}）`);
+      lines.push('');
+      lines.push(`- 导出范围：${scopeLabel}`);
+      lines.push(`- 进度概览：共 ${stats.total} 项（进行中 ${stats.doingCount} / 待办 ${stats.todoCount} / 已完成 ${stats.doneCount}，完成率 ${pct}%）`);
+
+      if (groups.length === 0 || stats.total === 0) {
+        lines.push('');
+        lines.push('> 当前筛选条件下暂无记录。');
+      } else {
+        groups.forEach(({ cat, tasks }) => {
+          const cDone = tasks.filter(t => t.status === 'done').length;
+          lines.push('');
+          lines.push(`## ${cat.name}${cat.target ? `（${cat.target}）` : ''} [${cDone}/${tasks.length}]`);
+          if (tasks.length === 0) {
+            lines.push('- （当前筛选下无任务）');
+            return;
+          }
+          tasks.forEach(t => {
+            const statusMark = t.status === 'done' ? '[x]' : (t.status === 'in_progress' ? '[进行中]' : '[待办]');
+            const star = t.isRecent ? '🔥 ' : '';
+            const meta = [];
+            if (t.stage) meta.push(`标签:${t.stage}`);
+            if (t.dueDate) meta.push(`截止:${t.dueDate}`);
+            const metaStr = meta.length ? `  （${meta.join(' · ')}）` : '';
+            lines.push(`- ${statusMark} ${star}${t.title}${metaStr}`);
+
+            if (opts.incDeps) {
+              const deps = getTaskDeps(t).map(id => getTaskById(id)).filter(Boolean).map(d => d.title);
+              if (deps.length) lines.push(`  - 前置依赖：${deps.join('、')}`);
+            }
+            if (opts.incSubtasks && Array.isArray(t.subtasks) && t.subtasks.length) {
+              t.subtasks.forEach(s => {
+                lines.push(`  - [${s.done ? 'x' : ' '}] ${s.text}`);
+              });
+            }
+            if (opts.incNotes && t.notes && String(t.notes).trim()) {
+              const cleanNote = String(t.notes).trim().replace(/\r?\n/g, ' / ');
+              lines.push(`  - 备注：${cleanNote}`);
+            }
+          });
+        });
+      }
+
+      if (countdowns.length) {
+        lines.push('');
+        lines.push('## 📅 重要倒计日');
+        countdowns.forEach(c => {
+          const diffDays = Math.ceil((new Date(c.date + 'T00:00:00') - new Date(today + 'T00:00:00')) / 86400000);
+          const tag = diffDays > 0 ? `还剩 ${diffDays} 天` : (diffDays === 0 ? '就是今天' : `已过 ${Math.abs(diffDays)} 天`);
+          lines.push(`- ${c.date}（${tag}）${c.title}${c.note ? ` — ${c.note}` : ''}`);
+        });
+      }
+
+      if (pinnedMemos.length) {
+        lines.push('');
+        lines.push('## 📌 置顶便签');
+        pinnedMemos.forEach(m => {
+          lines.push(`- ${String(m.text).trim().replace(/\r?\n/g, ' / ')}`);
+        });
+      }
+
+      return lines.join('\n');
+    }
+
+    function refreshExportPreview() {
+      const opts = getExportOptions();
+      const dataset = collectExportDataset(opts);
+      const md = buildExportMarkdown(dataset, opts);
+      const area = document.getElementById('exportPreviewText');
+      const badge = document.getElementById('exportSummaryBadge');
+      if (area) area.value = md;
+      if (badge) {
+        const { total, doingCount, todoCount, doneCount } = dataset.stats;
+        badge.textContent = `${total} 条（进行中 ${doingCount} / 待办 ${todoCount} / 完成 ${doneCount}）`;
+      }
+    }
+
+    function triggerOfflineDownload(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+    }
+
+    function sanitizeExportFilePart(s) {
+      return String(s || '记录').replace(/[\\/:*?"<>|\s]+/g, '_').slice(0, 32);
+    }
+
+    // A1. 复制梳理版文字
+    function copyExportMarkdown() {
+      const area = document.getElementById('exportPreviewText');
+      const text = area ? area.value : '';
+      if (!text.trim()) { showToast('当前没有可复制的内容'); return; }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text)
+          .then(() => showToast('✓ 已复制梳理版文字到剪贴板'))
+          .catch(() => fallbackCopyExportText(area));
+      } else {
+        fallbackCopyExportText(area);
+      }
+    }
+
+    function fallbackCopyExportText(area) {
+      try {
+        area.focus();
+        area.select();
+        document.execCommand('copy');
+        showToast('✓ 已复制梳理版文字到剪贴板');
+      } catch (e) {
+        showToast('复制受限，请直接点击「下载 .md」');
+      }
+    }
+
+    // A2. 下载 Markdown 文件
+    function downloadExportMarkdown() {
+      const opts = getExportOptions();
+      const dataset = collectExportDataset(opts);
+      const area = document.getElementById('exportPreviewText');
+      const text = area ? area.value : buildExportMarkdown(dataset, opts);
+      const fname = `LLY_科研梳理_${sanitizeExportFilePart(dataset.scopeLabel)}_${dataset.today}.md`;
+      triggerOfflineDownload(new Blob([text], { type: 'text/markdown;charset=utf-8' }), fname);
+      showToast(`✓ 已下载 ${fname}`);
+    }
+
+    // B. 梳理版汇报长图（Canvas 2D 纯离线 2x 高清渲染）
+    function wrapCanvasText(ctx, text, maxWidth) {
+      const paragraphs = String(text || '').split(/\r?\n/);
+      const out = [];
+      paragraphs.forEach(p => {
+        if (!p) { out.push(''); return; }
+        let line = '';
+        for (const ch of p) {
+          const test = line + ch;
+          if (ctx.measureText(test).width > maxWidth && line) {
+            out.push(line);
+            line = ch;
+          } else {
+            line = test;
+          }
+        }
+        if (line) out.push(line);
+      });
+      return out.length ? out : [''];
+    }
+
+    function fillRoundRect(ctx, x, y, w, h, r, fillStyle, strokeStyle, lineWidth) {
+      const rad = Math.min(r, w / 2, h / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + rad, y);
+      ctx.arcTo(x + w, y, x + w, y + h, rad);
+      ctx.arcTo(x + w, y + h, x, y + h, rad);
+      ctx.arcTo(x, y + h, x, y, rad);
+      ctx.arcTo(x, y, x + w, y, rad);
+      ctx.closePath();
+      if (fillStyle) { ctx.fillStyle = fillStyle; ctx.fill(); }
+      if (strokeStyle) { ctx.strokeStyle = strokeStyle; ctx.lineWidth = lineWidth || 1; ctx.stroke(); }
+    }
+
+    function exportReportPng() {
+      const opts = getExportOptions();
+      const dataset = collectExportDataset(opts);
+      if (dataset.stats.total === 0 && dataset.countdowns.length === 0 && dataset.pinnedMemos.length === 0) {
+        showToast('当前筛选条件下没有可导出的记录');
+        return;
+      }
+
+      const FONT_SANS = '"PingFang SC", "Microsoft YaHei", "Noto Sans SC", -apple-system, BlinkMacSystemFont, sans-serif';
+      const W = 960;
+      const PAD_X = 36;
+      const CARD_W = W - PAD_X * 2;
+      const INNER_W = CARD_W - 44;
+
+      // 先用离屏 ctx 精确测量高度，保证无论多少条记录都不会截断
+      const measureCanvas = document.createElement('canvas');
+      const mctx = measureCanvas.getContext('2d');
+
+      const layoutGroups = dataset.groups.map(({ cat, tasks }) => {
+        const items = tasks.map(t => {
+          mctx.font = `600 15px ${FONT_SANS}`;
+          const titlePrefix = t.isRecent ? '★ ' : '';
+          const titleLines = wrapCanvasText(mctx, titlePrefix + t.title, INNER_W - 92);
+
+          const metaParts = [];
+          if (t.stage) metaParts.push(`标签：${t.stage}`);
+          if (t.dueDate) metaParts.push(`截止：${t.dueDate}`);
+          if (opts.incDeps) {
+            const deps = getTaskDeps(t).map(id => getTaskById(id)).filter(Boolean).map(d => d.title);
+            if (deps.length) metaParts.push(`前置：${deps.join('、')}`);
+          }
+          mctx.font = `400 12.5px ${FONT_SANS}`;
+          const metaLines = metaParts.length ? wrapCanvasText(mctx, metaParts.join('   ·   '), INNER_W - 24) : [];
+
+          const subLines = [];
+          if (opts.incSubtasks && Array.isArray(t.subtasks) && t.subtasks.length) {
+            mctx.font = `400 12.5px ${FONT_SANS}`;
+            t.subtasks.forEach(s => {
+              const prefix = s.done ? '☑ ' : '☐ ';
+              const wrapped = wrapCanvasText(mctx, prefix + s.text, INNER_W - 36);
+              subLines.push({ done: Boolean(s.done), lines: wrapped });
+            });
+          }
+
+          let noteLines = [];
+          if (opts.incNotes && t.notes && String(t.notes).trim()) {
+            mctx.font = `400 12.5px ${FONT_SANS}`;
+            noteLines = wrapCanvasText(mctx, '备注：' + String(t.notes).trim(), INNER_W - 38);
+          }
+
+          let h = 14 + titleLines.length * 22;
+          if (metaLines.length) h += 5 + metaLines.length * 18;
+          if (subLines.length) h += 8 + subLines.reduce((acc, s) => acc + s.lines.length * 18 + 3, 0);
+          if (noteLines.length) h += 10 + noteLines.length * 18 + 12;
+          h += 12;
+          return { task: t, titleLines, metaLines, subLines, noteLines, h };
+        });
+
+        const headerH = cat.target ? 68 : 52;
+        const bodyH = items.length ? items.reduce((acc, it) => acc + it.h + 10, 0) + 8 : 48;
+        return { cat, items, headerH, totalH: headerH + bodyH };
+      });
+
+      // 额外区块：倒计日 + 置顶便签
+      let extrasH = 0;
+      const memoWrapped = dataset.pinnedMemos.map(m => {
+        mctx.font = `400 13px ${FONT_SANS}`;
+        const lines = wrapCanvasText(mctx, String(m.text).trim(), INNER_W - 28);
+        return { lines, h: lines.length * 19 + 14 };
+      });
+      if (dataset.countdowns.length) extrasH += 50 + dataset.countdowns.length * 28 + 18;
+      if (memoWrapped.length) extrasH += 50 + memoWrapped.reduce((a, b) => a + b.h + 8, 0) + 18;
+
+      const HERO_H = 176;
+      const FOOTER_H = 56;
+      const totalH = HERO_H + 24 + layoutGroups.reduce((a, g) => a + g.totalH + 20, 0) + (extrasH ? extrasH + 10 : 0) + FOOTER_H;
+
+      const dpr = 2;
+      const canvas = document.createElement('canvas');
+      canvas.width = W * dpr;
+      canvas.height = Math.min(totalH, 16000) * dpr;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+
+      // 背景底色
+      ctx.fillStyle = '#f1f5f9';
+      ctx.fillRect(0, 0, W, totalH);
+
+      // 顶部深色科研简报头图
+      const grad = ctx.createLinearGradient(0, 0, W, HERO_H);
+      grad.addColorStop(0, '#0f172a');
+      grad.addColorStop(1, '#1e1b4b');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, W, HERO_H);
+
+      ctx.fillStyle = '#818cf8';
+      ctx.font = `600 12px ${FONT_SANS}`;
+      ctx.fillText('LLY RESEARCH WORKFLOW · 科研进度梳理报告', PAD_X, 36);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = `700 26px ${FONT_SANS}`;
+      ctx.fillText(dataset.scopeLabel, PAD_X, 72);
+
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = `400 13px ${FONT_SANS}`;
+      ctx.fillText(`导出日期：${dataset.today}   ·   覆盖 ${dataset.stats.catCount} 个课题`, PAD_X, 98);
+
+      // 4 个统计胶囊
+      const { total, doingCount, todoCount, doneCount } = dataset.stats;
+      const pct = total ? Math.round((doneCount / total) * 100) : 0;
+      const kpis = [
+        { label: '总计', val: String(total), color: '#e2e8f0' },
+        { label: '进行中', val: String(doingCount), color: '#818cf8' },
+        { label: '待办', val: String(todoCount), color: '#fbbf24' },
+        { label: '已完成', val: `${doneCount} (${pct}%)`, color: '#34d399' }
+      ];
+      let kx = PAD_X;
+      kpis.forEach(k => {
+        fillRoundRect(ctx, kx, 116, 152, 42, 10, 'rgba(255,255,255,0.08)', 'rgba(255,255,255,0.14)', 1);
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = `500 11px ${FONT_SANS}`;
+        ctx.fillText(k.label, kx + 12, 132);
+        ctx.fillStyle = k.color;
+        ctx.font = `700 16px ${FONT_SANS}`;
+        ctx.fillText(k.val, kx + 12, 151);
+        kx += 164;
+      });
+
+      // 绘制各课题卡片
+      let y = HERO_H + 24;
+      layoutGroups.forEach(g => {
+        const pal = getExportPalette(g.cat.color);
+        fillRoundRect(ctx, PAD_X, y, CARD_W, g.totalH, 16, '#ffffff', '#e2e8f0', 1);
+        // 顶部色条
+        fillRoundRect(ctx, PAD_X, y, CARD_W, 5, 3, pal.accent);
+
+        // 课题标题
+        ctx.fillStyle = '#0f172a';
+        ctx.font = `700 17px ${FONT_SANS}`;
+        ctx.fillText(g.cat.name, PAD_X + 22, y + 32);
+
+        const gDone = g.items.filter(it => it.task.status === 'done').length;
+        const badgeText = `${gDone} / ${g.items.length} 完成`;
+        ctx.font = `600 12px ${FONT_SANS}`;
+        const bw = ctx.measureText(badgeText).width + 20;
+        fillRoundRect(ctx, PAD_X + CARD_W - 22 - bw, y + 14, bw, 24, 12, pal.soft, pal.border, 1);
+        ctx.fillStyle = pal.text;
+        ctx.fillText(badgeText, PAD_X + CARD_W - 22 - bw + 10, y + 30);
+
+        if (g.cat.target) {
+          ctx.fillStyle = '#64748b';
+          ctx.font = `400 12.5px ${FONT_SANS}`;
+          ctx.fillText('目标：' + g.cat.target, PAD_X + 22, y + 54);
+        }
+
+        // 分割线
+        ctx.strokeStyle = '#f1f5f9';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(PAD_X + 20, y + g.headerH);
+        ctx.lineTo(PAD_X + CARD_W - 20, y + g.headerH);
+        ctx.stroke();
+
+        let iy = y + g.headerH + 10;
+        if (!g.items.length) {
+          ctx.fillStyle = '#94a3b8';
+          ctx.font = `400 13px ${FONT_SANS}`;
+          ctx.fillText('当前筛选条件下暂无任务', PAD_X + 22, iy + 22);
+        }
+
+        g.items.forEach(it => {
+          const t = it.task;
+          const stCfg = t.status === 'done'
+            ? { label: '已完成', bg: '#ecfdf5', bd: '#a7f3d0', fg: '#047857', rowBg: '#fafdfb' }
+            : (t.status === 'in_progress'
+              ? { label: '进行中', bg: '#eef2ff', bd: '#c7d2fe', fg: '#4338ca', rowBg: '#f8faff' }
+              : { label: '待办', bg: '#fffbeb', bd: '#fde68a', fg: '#b45309', rowBg: '#ffffff' });
+
+          fillRoundRect(ctx, PAD_X + 20, iy, CARD_W - 40, it.h, 11, stCfg.rowBg, '#e2e8f0', 1);
+
+          // 状态标签
+          fillRoundRect(ctx, PAD_X + 32, iy + 11, 54, 22, 6, stCfg.bg, stCfg.bd, 1);
+          ctx.fillStyle = stCfg.fg;
+          ctx.font = `600 11.5px ${FONT_SANS}`;
+          ctx.fillText(stCfg.label, PAD_X + 41, iy + 26);
+
+          // 任务标题
+          ctx.fillStyle = t.status === 'done' ? '#64748b' : '#0f172a';
+          ctx.font = `600 15px ${FONT_SANS}`;
+          let ty = iy + 27;
+          it.titleLines.forEach(line => {
+            ctx.fillText(line, PAD_X + 96, ty);
+            ty += 22;
+          });
+
+          let cy = iy + 14 + it.titleLines.length * 22;
+
+          // 元信息行
+          if (it.metaLines.length) {
+            cy += 5;
+            ctx.fillStyle = (t.dueDate && t.status !== 'done' && t.dueDate < dataset.today) ? '#e11d48' : '#64748b';
+            ctx.font = `400 12.5px ${FONT_SANS}`;
+            it.metaLines.forEach(line => {
+              ctx.fillText(line, PAD_X + 34, cy + 13);
+              cy += 18;
+            });
+          }
+
+          // 子步骤
+          if (it.subLines.length) {
+            cy += 8;
+            ctx.font = `400 12.5px ${FONT_SANS}`;
+            it.subLines.forEach(sub => {
+              ctx.fillStyle = sub.done ? '#94a3b8' : '#334155';
+              sub.lines.forEach(line => {
+                ctx.fillText(line, PAD_X + 40, cy + 13);
+                cy += 18;
+              });
+              cy += 3;
+            });
+          }
+
+          // 备注
+          if (it.noteLines.length) {
+            cy += 8;
+            const nh = it.noteLines.length * 18 + 12;
+            fillRoundRect(ctx, PAD_X + 34, cy, CARD_W - 68, nh, 8, '#f8fafc', '#e2e8f0', 1);
+            ctx.fillStyle = '#475569';
+            ctx.font = `400 12.5px ${FONT_SANS}`;
+            let ny = cy + 18;
+            it.noteLines.forEach(line => {
+              ctx.fillText(line, PAD_X + 44, ny);
+              ny += 18;
+            });
+          }
+
+          iy += it.h + 10;
+        });
+
+        y += g.totalH + 20;
+      });
+
+      // 倒计日区块
+      if (dataset.countdowns.length) {
+        const ch = 50 + dataset.countdowns.length * 28 + 12;
+        fillRoundRect(ctx, PAD_X, y, CARD_W, ch, 14, '#ffffff', '#e2e8f0', 1);
+        ctx.fillStyle = '#0f172a';
+        ctx.font = `700 15px ${FONT_SANS}`;
+        ctx.fillText('📅 重要倒计日', PAD_X + 22, y + 32);
+        let cy = y + 56;
+        dataset.countdowns.forEach(c => {
+          const diffDays = Math.ceil((new Date(c.date + 'T00:00:00') - new Date(dataset.today + 'T00:00:00')) / 86400000);
+          const tag = diffDays > 0 ? `还剩 ${diffDays} 天` : (diffDays === 0 ? '今天' : `已过 ${Math.abs(diffDays)} 天`);
+          ctx.fillStyle = diffDays <= 7 && diffDays >= 0 ? '#e11d48' : '#4f46e5';
+          ctx.font = `600 13px ${FONT_SANS}`;
+          ctx.fillText(`${c.date} (${tag})`, PAD_X + 22, cy);
+          ctx.fillStyle = '#1e293b';
+          ctx.font = `500 13px ${FONT_SANS}`;
+          ctx.fillText(c.title + (c.note ? ` — ${c.note}` : ''), PAD_X + 195, cy);
+          cy += 28;
+        });
+        y += ch + 16;
+      }
+
+      // 置顶便签区块
+      if (memoWrapped.length) {
+        const mh = 50 + memoWrapped.reduce((a, b) => a + b.h + 8, 0) + 10;
+        fillRoundRect(ctx, PAD_X, y, CARD_W, mh, 14, '#fffbeb', '#fde68a', 1);
+        ctx.fillStyle = '#92400e';
+        ctx.font = `700 15px ${FONT_SANS}`;
+        ctx.fillText('📌 置顶便签', PAD_X + 22, y + 32);
+        let my = y + 50;
+        memoWrapped.forEach(mw => {
+          fillRoundRect(ctx, PAD_X + 20, my, CARD_W - 40, mw.h, 8, '#ffffff', '#fde68a', 1);
+          ctx.fillStyle = '#334155';
+          ctx.font = `400 13px ${FONT_SANS}`;
+          let ly = my + 19;
+          mw.lines.forEach(line => {
+            ctx.fillText(line, PAD_X + 32, ly);
+            ly += 19;
+          });
+          my += mw.h + 8;
+        });
+        y += mh + 16;
+      }
+
+      // 页脚
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = `400 12px ${FONT_SANS}`;
+      ctx.fillText(`LLY 科研脉络 · 纯本地离线生成 · ${dataset.today}`, PAD_X, totalH - 22);
+
+      const fname = `LLY_科研汇报长图_${sanitizeExportFilePart(dataset.scopeLabel)}_${dataset.today}.png`;
+      if (canvas.toBlob) {
+        canvas.toBlob(blob => {
+          if (!blob) { showToast('长图生成失败，请减少筛选范围重试'); return; }
+          triggerOfflineDownload(blob, fname);
+          showToast(`✓ 已导出高清汇报长图 ${fname}`);
+        }, 'image/png');
+      } else {
+        const a = document.createElement('a');
+        a.href = canvas.toDataURL('image/png');
+        a.download = fname;
+        a.click();
+        showToast(`✓ 已导出高清汇报长图 ${fname}`);
+      }
+    }
+
+    // C. 白板脉络原图（纯 SVG 矢量构造，无 foreignObject，file:// 下转 PNG 绝不跨域污染）
+    function svgEsc(s) {
+      return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function truncateForSvg(s, maxUnits) {
+      let out = '';
+      let units = 0;
+      for (const ch of String(s || '')) {
+        const w = /[\u4e00-\u9fff\u3000-\u303f\uff00-\uffef]/.test(ch) ? 1.8 : 1;
+        if (units + w > maxUnits) return out + '…';
+        out += ch;
+        units += w;
+      }
+      return out;
+    }
+
+    function buildMindmapSvgPayload() {
+      const opts = getExportOptions();
+      const dataset = collectExportDataset(opts);
+      const tasks = dataset.tasks;
+      const cats = dataset.groups.map(g => g.cat);
+
+      if (cats.length === 0 && tasks.length === 0) return null;
+
+      let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+      cats.forEach(c => {
+        const hp = getHubRenderPos(c);
+        minX = Math.min(minX, hp.x);
+        minY = Math.min(minY, hp.y);
+        maxX = Math.max(maxX, hp.x + HUB_W);
+        maxY = Math.max(maxY, hp.y + HUB_H);
+      });
+      tasks.forEach(t => {
+        const p = getTaskRenderPos(t);
+        const h = getNodeHeight(t);
+        minX = Math.min(minX, p.x);
+        minY = Math.min(minY, p.y);
+        maxX = Math.max(maxX, p.x + NODE_W);
+        maxY = Math.max(maxY, p.y + h);
+      });
+
+      const PAD = 64;
+      const HEADER_H = 54;
+      const worldW = Math.max(480, Math.ceil(maxX - minX));
+      const worldH = Math.max(300, Math.ceil(maxY - minY));
+      const svgW = worldW + PAD * 2;
+      const svgH = worldH + PAD * 2 + HEADER_H;
+      const ox = PAD - minX;
+      const oy = PAD + HEADER_H - minY;
+
+      const taskMap = new Map(tasks.map(t => [t.id, t]));
+      const catMap = new Map(cats.map(c => [c.id, c]));
+
+      // 构建连线
+      let edgesSvg = '';
+      tasks.forEach(task => {
+        const deps = getTaskDeps(task).filter(id => taskMap.has(id));
+        const tp = getTaskRenderPos(task);
+        const th = getNodeHeight(task);
+        const isDone = task.status === 'done';
+        const isDoing = task.status === 'in_progress';
+
+        if (deps.length === 0) {
+          const cat = catMap.get(task.categoryId);
+          if (cat) {
+            const hp = getHubRenderPos(cat);
+            const route = computeSmartEdgePath(hp.x + ox, hp.y + oy, HUB_W, HUB_H, tp.x + ox, tp.y + oy, NODE_W, th);
+            const stroke = isDone ? '#10b981' : (isDoing ? '#6366f1' : '#94a3b8');
+            const marker = isDone ? 'url(#exp-arrow-done)' : (isDoing ? 'url(#exp-arrow-doing)' : 'url(#exp-arrow-muted)');
+            edgesSvg += `<path d="${route.d}" fill="none" stroke="${stroke}" stroke-width="2" marker-end="${marker}" opacity="0.85"/>`;
+          }
+        } else {
+          deps.forEach(depId => {
+            const dep = taskMap.get(depId);
+            if (!dep) return;
+            const dp = getTaskRenderPos(dep);
+            const dh = getNodeHeight(dep);
+            const route = computeSmartEdgePath(dp.x + ox, dp.y + oy, NODE_W, dh, tp.x + ox, tp.y + oy, NODE_W, th);
+            const stroke = (dep.status === 'done' && isDone) ? '#10b981' : (isDoing ? '#4f46e5' : '#64748b');
+            const marker = (dep.status === 'done' && isDone) ? 'url(#exp-arrow-done)' : (isDoing ? 'url(#exp-arrow-doing)' : 'url(#exp-arrow-muted)');
+            edgesSvg += `<path d="${route.d}" fill="none" stroke="${stroke}" stroke-width="2" marker-end="${marker}" opacity="0.9"/>`;
+            const lbl = getEdgeLabel(depId, task.id);
+            if (lbl) {
+              const mx = route.mx != null ? route.mx : ((dp.x + tp.x) / 2 + ox + NODE_W / 2);
+              const my = route.my != null ? route.my : ((dp.y + tp.y) / 2 + oy + NODE_H / 2);
+              const shortLbl = truncateForSvg(lbl, 16);
+              const lw = Math.max(44, shortLbl.length * 10 + 14);
+              edgesSvg += `<rect x="${mx - lw / 2}" y="${my - 10}" width="${lw}" height="20" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>`;
+              edgesSvg += `<text x="${mx}" y="${my + 4}" text-anchor="middle" font-size="11" fill="#475569" font-family="PingFang SC, Microsoft YaHei, sans-serif">${svgEsc(shortLbl)}</text>`;
+            }
+          });
+        }
+      });
+
+      // 构建课题枢纽节点
+      let hubsSvg = '';
+      cats.forEach(c => {
+        const hp = getHubRenderPos(c);
+        const pal = getExportPalette(c.color);
+        const x = hp.x + ox;
+        const y = hp.y + oy;
+        hubsSvg += `<rect x="${x}" y="${y}" width="${HUB_W}" height="${HUB_H}" rx="14" fill="${pal.accent}" stroke="#ffffff" stroke-width="2"/>`;
+        hubsSvg += `<text x="${x + 14}" y="${y + 26}" font-size="13.5" font-weight="700" fill="#ffffff" font-family="PingFang SC, Microsoft YaHei, sans-serif">${svgEsc(truncateForSvg(c.name, 16))}</text>`;
+        const subText = c.target ? truncateForSvg(c.target, 20) : `${tasks.filter(t => t.categoryId === c.id).length} 条记录`;
+        hubsSvg += `<text x="${x + 14}" y="${y + 46}" font-size="11" fill="rgba(255,255,255,0.85)" font-family="PingFang SC, Microsoft YaHei, sans-serif">${svgEsc(subText)}</text>`;
+      });
+
+      // 构建任务卡片节点
+      let nodesSvg = '';
+      tasks.forEach(t => {
+        const p = getTaskRenderPos(t);
+        const h = getNodeHeight(t);
+        const x = p.x + ox;
+        const y = p.y + oy;
+        const st = t.status === 'done'
+          ? { bd: '#10b981', bar: '#10b981', pillBg: '#ecfdf5', pillFg: '#047857', label: '已完成' }
+          : (t.status === 'in_progress'
+            ? { bd: '#6366f1', bar: '#4f46e5', pillBg: '#eef2ff', pillFg: '#4338ca', label: '进行中' }
+            : { bd: '#cbd5e1', bar: '#f59e0b', pillBg: '#fffbeb', pillFg: '#b45309', label: '待办' });
+
+        nodesSvg += `<rect x="${x}" y="${y}" width="${NODE_W}" height="${h}" rx="12" fill="#ffffff" stroke="${st.bd}" stroke-width="2"/>`;
+        nodesSvg += `<rect x="${x + 1}" y="${y + 10}" width="4" height="${h - 20}" rx="2" fill="${st.bar}"/>`;
+
+        const titleStr = (t.isRecent ? '★ ' : '') + truncateForSvg(t.title, 20);
+        nodesSvg += `<text x="${x + 14}" y="${y + 26}" font-size="12.5" font-weight="700" fill="${t.status === 'done' ? '#64748b' : '#0f172a'}" font-family="PingFang SC, Microsoft YaHei, sans-serif">${svgEsc(titleStr)}</text>`;
+
+        // 状态胶囊 + 阶段 + 截止日
+        nodesSvg += `<rect x="${x + 14}" y="${y + 38}" width="42" height="18" rx="5" fill="${st.pillBg}"/>`;
+        nodesSvg += `<text x="${x + 35}" y="${y + 51}" text-anchor="middle" font-size="10.5" font-weight="600" fill="${st.pillFg}" font-family="PingFang SC, Microsoft YaHei, sans-serif">${st.label}</text>`;
+
+        const metaBits = [];
+        if (t.stage) metaBits.push(truncateForSvg(t.stage, 10));
+        if (t.subtasks && t.subtasks.length) {
+          const sd = t.subtasks.filter(s => s.done).length;
+          metaBits.push(`${sd}/${t.subtasks.length}`);
+        }
+        if (t.dueDate) metaBits.push(t.dueDate.slice(5));
+        if (metaBits.length) {
+          nodesSvg += `<text x="${x + 62}" y="${y + 51}" font-size="10.5" fill="#64748b" font-family="PingFang SC, Microsoft YaHei, sans-serif">${svgEsc(truncateForSvg(metaBits.join(' · '), 20))}</text>`;
+        }
+
+        if (opts.incNotes && t.notes && String(t.notes).trim()) {
+          const nStr = truncateForSvg(String(t.notes).trim().replace(/\r?\n/g, ' '), 26);
+          nodesSvg += `<text x="${x + 14}" y="${y + 74}" font-size="10.5" fill="#94a3b8" font-family="PingFang SC, Microsoft YaHei, sans-serif">${svgEsc(nStr)}</text>`;
+        }
+      });
+
+      const svg = `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="${svgW}" height="${svgH}" viewBox="0 0 ${svgW} ${svgH}">
+  <defs>
+    <pattern id="exp-grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.2" fill="#cbd5e1"/>
+    </pattern>
+    <marker id="exp-arrow-doing" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="exp-arrow-done" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#10b981"/>
+    </marker>
+    <marker id="exp-arrow-muted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#94a3b8"/>
+    </marker>
+  </defs>
+  <rect width="${svgW}" height="${svgH}" fill="#eef2f6"/>
+  <rect width="${svgW}" height="${svgH}" fill="url(#exp-grid)"/>
+  <rect x="0" y="0" width="${svgW}" height="${HEADER_H}" fill="#0f172a"/>
+  <text x="24" y="33" font-size="16" font-weight="700" fill="#ffffff" font-family="PingFang SC, Microsoft YaHei, sans-serif">LLY 科研脉络图 · ${svgEsc(dataset.scopeLabel)}</text>
+  <text x="${svgW - 24}" y="33" text-anchor="end" font-size="12" fill="#94a3b8" font-family="PingFang SC, Microsoft YaHei, sans-serif">${dataset.today} · 共 ${tasks.length} 张卡片</text>
+  ${edgesSvg}
+  ${hubsSvg}
+  ${nodesSvg}
+</svg>`;
+
+      return { svg, svgW, svgH, dataset };
+    }
+
+    function exportMindmapSvg() {
+      const payload = buildMindmapSvgPayload();
+      if (!payload) { showToast('当前筛选条件下没有可导出的脉络节点'); return; }
+      const fname = `LLY_科研脉络图_${sanitizeExportFilePart(payload.dataset.scopeLabel)}_${payload.dataset.today}.svg`;
+      triggerOfflineDownload(new Blob([payload.svg], { type: 'image/svg+xml;charset=utf-8' }), fname);
+      showToast(`✓ 已导出矢量脉络图 ${fname}`);
+    }
+
+    function exportMindmapPng() {
+      const payload = buildMindmapSvgPayload();
+      if (!payload) { showToast('当前筛选条件下没有可导出的脉络节点'); return; }
+      const { svg, svgW, svgH, dataset } = payload;
+      const fname = `LLY_科研脉络图_${sanitizeExportFilePart(dataset.scopeLabel)}_${dataset.today}.png`;
+
+      // 自适应分辨率倍率，防止超大画布超出浏览器 Canvas 像素上限
+      const maxDim = Math.max(svgW, svgH);
+      const scale = maxDim > 4500 ? 1 : (maxDim > 2600 ? 1.5 : 2);
+      const img = new Image();
+      img.onload = () => {
+        try {
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.round(svgW * scale);
+          canvas.height = Math.round(svgH * scale);
+          const ctx = canvas.getContext('2d');
+          ctx.scale(scale, scale);
+          ctx.drawImage(img, 0, 0, svgW, svgH);
+          if (canvas.toBlob) {
+            canvas.toBlob(blob => {
+              if (!blob) { showToast('PNG 转换失败，建议改用「矢量 SVG」'); return; }
+              triggerOfflineDownload(blob, fname);
+              showToast(`✓ 已导出高清白板脉络图 ${fname}`);
+            }, 'image/png');
+          } else {
+            const a = document.createElement('a');
+            a.href = canvas.toDataURL('image/png');
+            a.download = fname;
+            a.click();
+            showToast(`✓ 已导出高清白板脉络图 ${fname}`);
+          }
+        } catch (e) {
+          showToast('PNG 导出受限，已改为下载矢量 SVG');
+          exportMindmapSvg();
+        }
+      };
+      img.onerror = () => {
+        showToast('图像渲染失败，已改为下载矢量 SVG');
+        exportMindmapSvg();
+      };
+      img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    }
 
     window.onload = async () => {
       // 多标签互斥锁最先竞争并等待首次判定完成：确保任何本地/云端读写开始前已明确只读态
