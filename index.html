@@ -1058,69 +1058,100 @@
       opacity: 1;
     }
 
+    /* 顶栏窄屏单行防换行 + 迷你月历网格（2026-11-30） */
+    .header-subtitle-pill { display: inline-flex; }
+    @media (max-width: 1360px) {
+      .header-subtitle-pill { display: none !important; }
+    }
+    @media (max-width: 1140px) {
+      #appHeader { padding-left: 0.75rem; padding-right: 0.75rem; gap: 0.375rem; }
+      #appHeader .header-nav-btn { padding-left: 0.5rem; padding-right: 0.5rem; font-size: 12px; }
+      #appHeader .header-act-btn { padding-left: 0.5rem; padding-right: 0.5rem; font-size: 12px; }
+    }
+    .mini-cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; }
+    .mini-cal-cell {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 30px;
+      border-radius: 8px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: background-color 0.12s ease, color 0.12s ease;
+    }
+    .mini-cal-cell:hover { background-color: #eef2ff; }
+    .mini-cal-dots { display: flex; align-items: center; justify-content: center; gap: 2px; height: 5px; margin-top: 1px; }
+    .mini-cal-dot { width: 4px; height: 4px; border-radius: 9999px; }
+    .flex-nowrap { flex-wrap: nowrap; }
+    .overflow-x-auto { overflow-x: auto; }
+    .font-normal { font-weight: 400; }
+    .max-w-sm { max-width: 24rem; }
+    .py-5 { padding-top: 1.25rem; padding-bottom: 1.25rem; }
+    .text-\[18px\] { font-size: 18px; }
+    .text-\[36px\] { font-size: 36px; }
+
+
   </style>
 </head>
 <body class="bg-slate-100 text-slate-800 h-screen flex flex-col overflow-hidden">
 
   <!-- Top Desktop App Window Bar -->
-  <header class="bg-slate-900 text-white px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 shrink-0 z-30">
-    <div class="flex items-center gap-3">
-      <div class="hidden sm:flex items-center gap-1.5 mr-1">
+  <header id="appHeader" class="bg-slate-900 text-white px-4 py-2.5 flex flex-nowrap items-center justify-between gap-2 border-b border-slate-800 shrink-0 z-30 overflow-x-auto">
+    <div class="flex items-center gap-2.5 shrink-0">
+      <div class="hidden sm:flex items-center gap-1.5 mr-0.5">
         <span class="w-3 h-3 rounded-full bg-rose-500/90 inline-block"></span>
         <span class="w-3 h-3 rounded-full bg-amber-400/90 inline-block"></span>
         <span class="w-3 h-3 rounded-full bg-emerald-500/90 inline-block"></span>
       </div>
-      <div class="flex items-center gap-2.5">
-        <div class="px-2 h-7 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center font-bold text-[13px] shadow-md ring-1 ring-white/20 tracking-wider">
+      <div class="flex items-center gap-2">
+        <div class="px-2 h-7 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center font-bold text-[13px] shadow-md ring-1 ring-white/20 tracking-wider shrink-0">
           LLY
         </div>
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-2 whitespace-nowrap">
           <span class="font-bold text-[15px] tracking-tight">LLY 科研脉络</span>
-          <span class="desktop-only text-[12px] bg-emerald-500/15 text-emerald-300 border border-emerald-400/25 px-2 py-0.5 rounded-full font-medium">科研脉络 · 依赖导图一体版</span>
+          <span class="desktop-only header-subtitle-pill text-[12px] bg-emerald-500/15 text-emerald-300 border border-emerald-400/25 px-2 py-0.5 rounded-full font-medium">科研脉络 · 依赖导图一体版</span>
         </div>
       </div>
     </div>
 
     <!-- Center View Switcher (Desktop) -->
-    <div class="desktop-only flex items-center bg-slate-800/90 p-1 rounded-xl border border-slate-700/80 shadow-inner gap-0.5">
-      <button id="viewBtnSplit" onclick="setAppView('split')" class="px-3 py-1 rounded-lg text-[13px] font-medium transition text-slate-300 hover:text-white">
+    <div class="desktop-only flex items-center bg-slate-800/90 p-1 rounded-xl border border-slate-700/80 shadow-inner gap-0.5 shrink-0 whitespace-nowrap">
+      <button id="viewBtnSplit" onclick="setAppView('split')" class="header-nav-btn px-2.5 py-1 rounded-lg text-[13px] font-medium transition text-slate-300 hover:text-white whitespace-nowrap">
         导图 + 近期
       </button>
-      <button id="viewBtnGraph" onclick="setAppView('graph')" class="px-3 py-1 rounded-lg text-[13px] font-medium transition bg-indigo-600 text-white shadow-sm">
+      <button id="viewBtnGraph" onclick="setAppView('graph')" class="header-nav-btn px-2.5 py-1 rounded-lg text-[13px] font-medium transition bg-indigo-600 text-white shadow-sm whitespace-nowrap">
         全屏脉络导图
       </button>
-      <button id="viewBtnRecent" onclick="setAppView('recent')" class="px-3 py-1 rounded-lg text-[13px] font-medium transition text-slate-300 hover:text-white">
+      <button id="viewBtnRecent" onclick="setAppView('recent')" class="header-nav-btn px-2.5 py-1 rounded-lg text-[13px] font-medium transition text-slate-300 hover:text-white whitespace-nowrap">
         近期看板
       </button>
-      <button id="viewBtnPomodoro" onclick="setAppView('pomodoro')" class="px-3 py-1 rounded-lg text-[13px] font-medium transition text-slate-300 hover:text-white">
+      <button id="viewBtnPomodoro" onclick="setAppView('pomodoro')" class="header-nav-btn px-2.5 py-1 rounded-lg text-[13px] font-medium transition text-slate-300 hover:text-white whitespace-nowrap">
         🍅 番茄钟
       </button>
-      <button id="viewBtnCountdown" onclick="setAppView('countdown')" class="px-3 py-1 rounded-lg text-[13px] font-medium transition text-slate-300 hover:text-white">
+      <button id="viewBtnCountdown" onclick="setAppView('countdown')" class="header-nav-btn px-2.5 py-1 rounded-lg text-[13px] font-medium transition text-slate-300 hover:text-white whitespace-nowrap">
         📅 倒计日
       </button>
-      <button id="viewBtnMemo" onclick="setAppView('memo')" class="px-3 py-1 rounded-lg text-[13px] font-medium transition text-slate-300 hover:text-white flex items-center gap-1">
+      <button id="viewBtnMemo" onclick="setAppView('memo')" class="header-nav-btn px-2.5 py-1 rounded-lg text-[13px] font-medium transition text-slate-300 hover:text-white flex items-center gap-1 whitespace-nowrap">
         <span>📝 便签</span>
         <span id="navMemoBadge" class="hidden px-1.5 py-0 rounded-full text-[11px] font-bold bg-amber-400/90 text-slate-900 leading-4">0</span>
       </button>
     </div>
 
     <!-- Right Actions -->
-    <div class="flex items-center gap-1.5">
-      <button id="exportRecordBtn" onclick="openExportRecordModal()" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 hover:text-white text-[12.5px] font-medium flex items-center gap-1 transition" title="导出科研记录（梳理版文字 / 汇报长图 / 白板脉络图）">
+    <div class="flex items-center gap-1.5 shrink-0 whitespace-nowrap">
+      <button id="exportRecordBtn" onclick="openExportRecordModal()" class="header-act-btn px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 hover:text-white text-[12.5px] font-medium flex items-center gap-1 transition whitespace-nowrap" title="导出科研记录（梳理版文字 / 汇报长图 / 白板脉络图）">
         <span>📤 导出</span>
       </button>
-      <button id="syncNowBtn" onclick="syncNowAll()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-[12.5px] font-medium flex items-center gap-1.5 transition" title="点击立即保存并同步（快捷键 Ctrl+S）">
+      <button id="syncNowBtn" onclick="syncNowAll()" class="header-act-btn px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-[12.5px] font-medium flex items-center gap-1 transition whitespace-nowrap" title="点击立即保存并同步（快捷键 Ctrl+S）">
         <span>☁️ 同步</span>
       </button>
-      <button id="ghSyncSettingsBtn" onclick="openGitHubSyncModal()" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 hover:text-white text-[12.5px] font-medium transition" title="数据与同步中心（本地文件夹 / GitHub / 导入导出 / 启动器）">
+      <button id="ghSyncSettingsBtn" onclick="openGitHubSyncModal()" class="header-act-btn px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 hover:text-white text-[12.5px] font-medium transition whitespace-nowrap" title="数据与同步中心（本地文件夹 / GitHub / 导入导出 / 启动器）">
         ⚙ 数据
       </button>
-      <button id="helpGuideBtn" onclick="openHelpGuideModal()" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 hover:text-white text-[12.5px] font-semibold transition" title="打开使用指南">
+      <button id="helpGuideBtn" onclick="openHelpGuideModal()" class="header-act-btn px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 hover:text-white text-[12.5px] font-semibold transition whitespace-nowrap" title="打开使用指南">
         ?
-      </button>
-      <button onclick="openNewTaskModal(null)" class="desktop-only btn-primary px-4 py-2 rounded-xl text-white text-[14px] font-medium flex items-center gap-1.5" title="快捷键: Ctrl + Enter">
-        <span class="text-[16px] leading-none">+</span>
-        <span>新增科研工作</span>
       </button>
     </div>
   </header>
@@ -1275,7 +1306,7 @@
         <div class="bg-white border-b border-slate-200/80 px-3 py-2 flex items-center justify-between gap-2">
           <div class="flex items-center bg-slate-100 p-0.5 rounded-lg border border-slate-200/80">
             <button id="listTabSoon" onclick="setListTab('soon')" class="px-2.5 py-1 rounded-md text-[13px] font-semibold bg-white text-indigo-700 shadow-sm transition">近期要做</button>
-            <button id="listTabWeek" onclick="setListTab('week')" class="px-2.5 py-1 rounded-md text-[13px] font-medium text-slate-600 hover:text-slate-900 transition">本周排期</button>
+            <button id="listTabWeek" onclick="setListTab('week')" class="px-2.5 py-1 rounded-md text-[13px] font-medium text-slate-600 hover:text-slate-900 transition">本月排期</button>
           </div>
           <div class="flex items-center gap-1.5">
             <div class="desktop-only flex items-center bg-slate-100 p-0.5 rounded-lg border border-slate-200/80">
@@ -1354,6 +1385,7 @@
               <button type="button" id="pomoStartPauseBtn" onclick="togglePomodoroTimer()" class="btn-primary flex-1 py-2.5 px-5 rounded-xl text-[14px] font-semibold text-white">▶ 开始专注</button>
               <button type="button" onclick="resetPomodoroTimer()" class="btn-soft py-2.5 px-4 rounded-xl text-[13px] font-medium text-slate-700">↺ 重置</button>
               <button type="button" id="pomoMuteBtn" onclick="togglePomodoroMute()" class="btn-soft py-2.5 px-3 rounded-xl text-[13px] font-medium text-slate-700" title="开关到点提示音">🔊</button>
+              <button type="button" onclick="testPomodoroRing()" class="btn-soft py-2.5 px-3 rounded-xl text-[12.5px] font-medium text-indigo-700" title="试听番茄钟到点铃声">🔔 试听</button>
             </div>
           </div>
 
@@ -1772,6 +1804,24 @@
         <div class="flex items-center gap-2">
           <button type="button" onclick="closeEdgeLabelModal()" class="btn-soft px-3.5 py-1.5 rounded-xl text-[13px] text-slate-600">取消</button>
           <button type="button" onclick="saveEdgeLabelModal()" class="btn-primary px-4 py-1.5 rounded-xl text-[13px] text-white font-semibold">保存标注</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== ⏰ 番茄钟到点提醒弹窗 ===== -->
+  <div id="pomoAlertModal" class="fixed inset-0 bg-slate-900/50 hidden items-center justify-center z-[80] p-4" onclick="if(event.target===this) closePomoAlertModal()">
+    <div class="bg-white rounded-2xl shadow-2xl border border-indigo-200 w-full max-w-sm overflow-hidden text-center">
+      <div class="bg-slate-900 text-white px-5 py-5">
+        <div id="pomoAlertIcon" class="text-[36px] leading-none mb-2">⏰</div>
+        <h3 id="pomoAlertTitle" class="font-bold text-[18px]">番茄钟时间到了！</h3>
+        <p id="pomoAlertSub" class="text-[12.5px] text-slate-300 mt-1">起来伸展一下、喝口水再继续</p>
+      </div>
+      <div class="p-5 space-y-3">
+        <div id="pomoAlertNoteBox" class="hidden text-[12.5px] text-slate-600 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2"></div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="closePomoAlertModal()" class="btn-soft flex-1 py-2.5 rounded-xl text-[13px] font-semibold text-slate-700">知道了</button>
+          <button type="button" id="pomoAlertNextBtn" onclick="startNextPomodoroPhase()" class="btn-primary flex-1 py-2.5 rounded-xl text-[13px] font-semibold text-white">☕ 休息 5 分钟</button>
         </div>
       </div>
     </div>
@@ -5434,6 +5484,21 @@
     }
 
     // Automatically computes "What should I do right now" from dependency graph + structured due date!
+    function shiftScheduleMonth(delta) {
+      appState.scheduleMonthOffset = (Number(appState.scheduleMonthOffset) || 0) + delta;
+      appState.scheduleSelectedDate = null;
+      renderRecentTasksList();
+    }
+    function resetScheduleMonthToday() {
+      appState.scheduleMonthOffset = 0;
+      appState.scheduleSelectedDate = null;
+      renderRecentTasksList();
+    }
+    function toggleScheduleDateFilter(isoDate) {
+      appState.scheduleSelectedDate = (appState.scheduleSelectedDate === isoDate) ? null : isoDate;
+      renderRecentTasksList();
+    }
+
     function setListTab(tab) {
       appState.listTab = tab;
       const bSoon = document.getElementById('listTabSoon');
@@ -5625,25 +5690,145 @@
       if (appState.listTab === 'week') {
         const unfinished = filtered.filter(t => t.status !== 'done');
         const todayISO = getOffsetISODate(0);
-        const overdue = unfinished.filter(t => t.dueDate && isValidISODate(t.dueDate) && t.dueDate < todayISO);
-        let weekHtml = '';
-        if (overdue.length > 0) {
-          weekHtml += `<div><div class="text-[13px] font-bold text-rose-700 bg-rose-100 px-2.5 py-0.5 rounded-full inline-block mb-2">⚠️ 已逾期 (${overdue.length})</div><div class="space-y-2">${overdue.map(t => renderRecentCard(t)).join('')}</div></div>`;
+        const tomorrowISO = getOffsetISODate(1);
+        const [tY, tM] = todayISO.split('-').map(Number);
+        const offset = Number(appState.scheduleMonthOffset) || 0;
+        const viewDate = new Date(tY, (tM - 1) + offset, 1);
+        const viewY = viewDate.getFullYear();
+        const viewM = viewDate.getMonth() + 1;
+        const ymPrefix = `${viewY}-${String(viewM).padStart(2, '0')}`;
+        const daysInMonth = new Date(viewY, viewM, 0).getDate();
+        const firstDowMon = (new Date(viewY, viewM - 1, 1).getDay() + 6) % 7; // 周一=0 .. 周日=6
+        const selDate = (appState.scheduleSelectedDate && appState.scheduleSelectedDate.startsWith(ymPrefix + '-'))
+          ? appState.scheduleSelectedDate
+          : null;
+
+        // 统计当月每天的未完成任务 & 倒计日
+        const tasksByDate = new Map();
+        unfinished.forEach(t => {
+          if (!t.dueDate || !isValidISODate(t.dueDate)) return;
+          if (!t.dueDate.startsWith(ymPrefix + '-')) return;
+          if (!tasksByDate.has(t.dueDate)) tasksByDate.set(t.dueDate, []);
+          tasksByDate.get(t.dueDate).push(t);
+        });
+        const cdsByDate = new Map();
+        (appState.data.countdowns || []).forEach(c => {
+          if (!c || !c.date || !c.date.startsWith(ymPrefix + '-')) return;
+          if (!cdsByDate.has(c.date)) cdsByDate.set(c.date, []);
+          cdsByDate.get(c.date).push(c);
+        });
+
+        // 顶部迷你小日历
+        const calHeaders = ['一', '二', '三', '四', '五', '六', '日'];
+        let calCellsHtml = '';
+        for (let b = 0; b < firstDowMon; b++) {
+          calCellsHtml += '<div></div>';
         }
+        for (let d = 1; d <= daysInMonth; d++) {
+          const dISO = `${ymPrefix}-${String(d).padStart(2, '0')}`;
+          const dayTasks = tasksByDate.get(dISO) || [];
+          const dayCds = cdsByDate.get(dISO) || [];
+          const isToday = dISO === todayISO;
+          const isSel = dISO === selDate;
+          const hasOverdue = dayTasks.length > 0 && dISO < todayISO;
+          const hasDoing = dayTasks.some(t => t.status === 'in_progress');
+          const hasTodo = dayTasks.length > 0;
+          const hasCd = dayCds.length > 0;
+
+          let cellCls = 'text-slate-700';
+          if (isSel) cellCls = 'bg-slate-900 text-white font-bold';
+          else if (isToday) cellCls = 'bg-indigo-100 text-indigo-700 font-bold ring-1 ring-indigo-400';
+          else if (hasTodo || hasCd) cellCls = 'text-slate-800 font-semibold';
+
+          let dotsHtml = '';
+          if (hasOverdue) dotsHtml += `<span class="mini-cal-dot" style="background:${isSel ? '#fda4af' : '#e11d48'};"></span>`;
+          else if (hasDoing) dotsHtml += `<span class="mini-cal-dot" style="background:${isSel ? '#a5b4fc' : '#4f46e5'};"></span>`;
+          else if (hasTodo) dotsHtml += `<span class="mini-cal-dot" style="background:${isSel ? '#fcd34d' : '#d97706'};"></span>`;
+          if (hasCd) dotsHtml += `<span class="mini-cal-dot" style="background:${isSel ? '#6ee7b7' : '#10b981'};"></span>`;
+
+          const tipParts = [];
+          if (dayTasks.length) tipParts.push(`${dayTasks.length} 条任务`);
+          if (dayCds.length) tipParts.push(`${dayCds.length} 个倒计日`);
+          calCellsHtml += `
+            <button type="button" onclick="toggleScheduleDateFilter('${dISO}')" class="mini-cal-cell ${cellCls}" title="${dISO}${tipParts.length ? '：' + tipParts.join('，') : ''}">
+              <span class="leading-none">${d}</span>
+              <span class="mini-cal-dots">${dotsHtml}</span>
+            </button>`;
+        }
+
+        const miniCalHtml = `
+          <div class="bg-white rounded-xl border border-slate-200/80 p-2.5 shadow-sm">
+            <div class="flex items-center justify-between mb-2">
+              <div class="flex items-center gap-1">
+                <button type="button" onclick="shiftScheduleMonth(-1)" class="w-6 h-6 rounded-md hover:bg-slate-100 text-slate-600 text-[12px] font-bold" title="上个月">◀</button>
+                <span class="text-[13px] font-bold text-slate-800 px-1 tabular-nums">${viewY}年${viewM}月</span>
+                <button type="button" onclick="shiftScheduleMonth(1)" class="w-6 h-6 rounded-md hover:bg-slate-100 text-slate-600 text-[12px] font-bold" title="下个月">▶</button>
+              </div>
+              <div class="flex items-center gap-1.5">
+                ${selDate ? `<button type="button" onclick="toggleScheduleDateFilter('${selDate}')" class="text-[11px] px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 font-semibold hover:bg-indigo-100">看整月</button>` : ''}
+                ${offset !== 0 ? `<button type="button" onclick="resetScheduleMonthToday()" class="text-[11px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-medium hover:bg-slate-200">回本月</button>` : ''}
+              </div>
+            </div>
+            <div class="mini-cal-grid text-center text-[11px] text-slate-400 font-medium mb-1">
+              ${calHeaders.map(h => `<div>${h}</div>`).join('')}
+            </div>
+            <div class="mini-cal-grid">
+              ${calCellsHtml}
+            </div>
+            <div class="flex items-center justify-between mt-2 pt-1.5 border-t border-slate-100 text-[10.5px] text-slate-400">
+              <div class="flex items-center gap-2">
+                <span class="flex items-center gap-1"><span class="mini-cal-dot" style="background:#4f46e5;"></span>任务</span>
+                <span class="flex items-center gap-1"><span class="mini-cal-dot" style="background:#e11d48;"></span>逾期</span>
+                <span class="flex items-center gap-1"><span class="mini-cal-dot" style="background:#10b981;"></span>倒计日</span>
+              </div>
+              <span>点日期筛选当天</span>
+            </div>
+          </div>`;
+
         const weekDays = ['周日','周一','周二','周三','周四','周五','周六'];
-        for (let i = 0; i < 7; i++) {
-          const dISO = getOffsetISODate(i);
-          const dayTasks = unfinished.filter(t => t.dueDate === dISO);
-          if (dayTasks.length === 0) continue;
-          const parts = dISO.split('-').map(Number);
+        const overdue = unfinished.filter(t => t.dueDate && isValidISODate(t.dueDate) && t.dueDate < todayISO);
+        let monthListHtml = '';
+
+        if (selDate) {
+          const dayTasks = tasksByDate.get(selDate) || [];
+          const dayCds = cdsByDate.get(selDate) || [];
+          const parts = selDate.split('-').map(Number);
           const wName = weekDays[new Date(parts[0], parts[1] - 1, parts[2]).getDay()];
-          const dayTitle = i === 0 ? `🔥 今天 · ${dISO.slice(5)} (${wName})` : (i === 1 ? `⏰ 明天 · ${dISO.slice(5)} (${wName})` : `📅 ${dISO.slice(5)} ${wName}`);
-          weekHtml += `<div><div class="text-[13px] font-bold text-slate-700 bg-slate-200/80 px-2.5 py-0.5 rounded-full inline-block mb-2">${dayTitle} (${dayTasks.length})</div><div class="space-y-2">${dayTasks.map(t => renderRecentCard(t)).join('')}</div></div>`;
+          monthListHtml += `<div class="text-[12.5px] font-bold text-indigo-700 bg-indigo-50 border border-indigo-200/70 px-2.5 py-1 rounded-lg flex items-center justify-between"><span>📌 已筛选：${selDate} (${wName})</span><span>${dayTasks.length} 条任务</span></div>`;
+          if (dayCds.length) {
+            monthListHtml += `<div class="space-y-1.5">${dayCds.map(c => `<div class="bg-emerald-50/70 border border-emerald-200 rounded-xl px-3 py-2 text-[12.5px] text-emerald-900 font-medium">🎯 倒计日：${escapeHtml(c.title)}${c.note ? ` <span class="text-emerald-700 font-normal">— ${escapeHtml(c.note)}</span>` : ''}</div>`).join('')}</div>`;
+          }
+          if (dayTasks.length) {
+            monthListHtml += `<div class="space-y-2">${dayTasks.map(t => renderRecentCard(t)).join('')}</div>`;
+          } else if (!dayCds.length) {
+            monthListHtml += '<div class="text-[12.5px] text-slate-400 bg-white rounded-xl p-4 border border-slate-200/70 text-center">这一天暂无到期任务或倒计日。</div>';
+          }
+        } else {
+          if (offset === 0 && overdue.length > 0) {
+            monthListHtml += `<div><div class="text-[13px] font-bold text-rose-700 bg-rose-100 px-2.5 py-0.5 rounded-full inline-block mb-2">⚠️ 已逾期 (${overdue.length})</div><div class="space-y-2">${overdue.map(t => renderRecentCard(t)).join('')}</div></div>`;
+          }
+          const monthDates = Array.from(new Set([...tasksByDate.keys(), ...cdsByDate.keys()])).sort();
+          monthDates.forEach(dISO => {
+            // 当月内已逾期的任务已在顶部「已逾期」显示，避免重复（但倒计日仍展示）
+            const rawDayTasks = tasksByDate.get(dISO) || [];
+            const dayTasks = (offset === 0 && dISO < todayISO) ? [] : rawDayTasks;
+            const dayCds = cdsByDate.get(dISO) || [];
+            if (dayTasks.length === 0 && dayCds.length === 0) return;
+            const parts = dISO.split('-').map(Number);
+            const wName = weekDays[new Date(parts[0], parts[1] - 1, parts[2]).getDay()];
+            const dayTitle = dISO === todayISO
+              ? `🔥 今天 · ${dISO.slice(5)} (${wName})`
+              : (dISO === tomorrowISO ? `⏰ 明天 · ${dISO.slice(5)} (${wName})` : `📅 ${dISO.slice(5)} ${wName}`);
+            const cdHtml = dayCds.map(c => `<div class="bg-emerald-50/70 border border-emerald-200 rounded-xl px-3 py-1.5 text-[12px] text-emerald-900 font-medium">🎯 ${escapeHtml(c.title)}${c.note ? ` · <span class="font-normal text-emerald-700">${escapeHtml(c.note)}</span>` : ''}</div>`).join('');
+            const tasksHtml = dayTasks.map(t => renderRecentCard(t)).join('');
+            monthListHtml += `<div><div class="text-[12.5px] font-bold text-slate-700 bg-slate-200/80 px-2.5 py-0.5 rounded-full inline-block mb-2">${dayTitle} (${dayTasks.length + dayCds.length})</div><div class="space-y-2">${cdHtml}${tasksHtml}</div></div>`;
+          });
+          if (!monthListHtml) {
+            monthListHtml = `<div class="text-[13px] text-slate-400 bg-white rounded-xl p-4 border border-slate-200/70 text-center">${viewY}年${viewM}月暂无带截止日期的未完成任务，可在右侧详情为卡片设置日期。</div>`;
+          }
         }
-        if (!weekHtml) {
-          weekHtml = '<div class="text-[13px] text-slate-400 bg-white rounded-xl p-4 border border-slate-200/70 text-center">未来 7 天暂无到期任务，可在右侧详情为任务设置截止日期。</div>';
-        }
-        container.innerHTML = memoStripHtml + weekHtml;
+
+        container.innerHTML = memoStripHtml + miniCalHtml + monthListHtml;
         return;
       }
 
@@ -7306,7 +7491,8 @@
       helpGuideModal: () => closeHelpGuideModal(),
       deleteCatModal: () => closeDeleteCatModal(),
       memoModal: () => closeMemoModal(),
-      exportRecordModal: () => closeExportRecordModal()
+      exportRecordModal: () => closeExportRecordModal(),
+      pomoAlertModal: () => closePomoAlertModal()
     };
     const MODAL_IDS = Object.keys(MODAL_CLOSE_FNS);
     function closeTopModal() {
@@ -8779,7 +8965,10 @@
       const m = list.find(x => x.id === memoId);
       if (!m) return;
       const clean = String(newText || '').trim();
-      if (!clean) return;
+      if (!clean) {
+        deleteMemo(memoId);
+        return;
+      }
       if (clean !== m.text) {
         m.text = clean;
         m.updatedAt = new Date().toISOString();
@@ -10240,30 +10429,160 @@
       return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
     }
 
-    function playPomodoroChime() {
-      if (pomoState.muted) return;
+    let _pomoAudioCtx = null;
+    let _pomoAlarmTimer = null;
+    let _pomoTitleFlashTimer = null;
+    let _pomoLastEndedWasBreak = false;
+
+    function unlockPomodoroAudio() {
       try {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) return;
-        const ac = new AudioCtx();
-        const notes = [523.25, 659.25, 783.99]; // C5 - E5 - G5 soft chord
+        if (!AudioCtx) return null;
+        if (!_pomoAudioCtx || _pomoAudioCtx.state === 'closed') {
+          _pomoAudioCtx = new AudioCtx();
+        }
+        if (_pomoAudioCtx.state === 'suspended') {
+          _pomoAudioCtx.resume().catch(() => {});
+        }
+        return _pomoAudioCtx;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function stopPomodoroAlarm() {
+      if (_pomoAlarmTimer) { clearInterval(_pomoAlarmTimer); _pomoAlarmTimer = null; }
+      if (_pomoTitleFlashTimer) { clearInterval(_pomoTitleFlashTimer); _pomoTitleFlashTimer = null; }
+      if (!pomoState.running) document.title = 'LLY 科研脉络';
+    }
+
+    function playPomodoroChimeOnce(forcePlay) {
+      if (pomoState.muted && !forcePlay) return;
+      try {
+        const ac = unlockPomodoroAudio();
+        if (!ac) return;
+        const now = ac.currentTime;
+        // 清脆响亮的三连钟声（主音三角波 + 泛音正弦波），明显易于察觉
+        const notes = [659.25, 880.0, 1174.66]; // E5 - A5 - D6
         notes.forEach((freq, idx) => {
-          const osc = ac.createOscillator();
+          const t0 = now + idx * 0.18;
+          const osc1 = ac.createOscillator();
+          const osc2 = ac.createOscillator();
           const gain = ac.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(freq, ac.currentTime + idx * 0.16);
-          gain.gain.setValueAtTime(0.001, ac.currentTime + idx * 0.16);
-          gain.gain.exponentialRampToValueAtTime(0.18, ac.currentTime + idx * 0.16 + 0.04);
-          gain.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + idx * 0.16 + 0.9);
-          osc.connect(gain);
+          osc1.type = 'triangle';
+          osc2.type = 'sine';
+          osc1.frequency.setValueAtTime(freq, t0);
+          osc2.frequency.setValueAtTime(freq * 2, t0);
+          gain.gain.setValueAtTime(0.001, t0);
+          gain.gain.exponentialRampToValueAtTime(0.42, t0 + 0.025);
+          gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 1.15);
+          osc1.connect(gain);
+          osc2.connect(gain);
           gain.connect(ac.destination);
-          osc.start(ac.currentTime + idx * 0.16);
-          osc.stop(ac.currentTime + idx * 0.16 + 0.95);
+          osc1.start(t0);
+          osc2.start(t0);
+          osc1.stop(t0 + 1.2);
+          osc2.stop(t0 + 1.2);
         });
       } catch (e) {}
     }
 
+    function playPomodoroChime() {
+      stopPomodoroAlarm();
+      if (pomoState.muted) return;
+      // 到点后连续响 5 遍（共约 8.5 秒）后自动停止，期间点弹窗按钮可立即静音
+      let count = 0;
+      const maxRings = 5;
+      playPomodoroChimeOnce(false);
+      count++;
+      _pomoAlarmTimer = setInterval(() => {
+        if (count >= maxRings || pomoState.muted) {
+          clearInterval(_pomoAlarmTimer);
+          _pomoAlarmTimer = null;
+          return;
+        }
+        playPomodoroChimeOnce(false);
+        count++;
+      }, 1750);
+    }
+
+    function testPomodoroRing() {
+      unlockPomodoroAudio();
+      playPomodoroChimeOnce(true);
+      showToast(pomoState.muted ? '🔔 已试听（当前处于静音，到点不会自动响）' : '🔔 到点时会连续响 5 遍后自动停止');
+    }
+
+    function openPomoAlertModal(isBreak) {
+      _pomoLastEndedWasBreak = Boolean(isBreak);
+      const modal = document.getElementById('pomoAlertModal');
+      if (!modal) return;
+      const iconEl = document.getElementById('pomoAlertIcon');
+      const titleEl = document.getElementById('pomoAlertTitle');
+      const subEl = document.getElementById('pomoAlertSub');
+      const noteEl = document.getElementById('pomoAlertNoteBox');
+      const nextBtn = document.getElementById('pomoAlertNextBtn');
+      if (iconEl) iconEl.textContent = isBreak ? '🔔' : '🎉';
+      if (titleEl) titleEl.textContent = isBreak ? '休息时间结束！' : '番茄钟专注完成！';
+      if (subEl) subEl.textContent = isBreak ? '状态回满，准备进入下一轮科研吧' : '起来活动一下、喝口水再继续';
+      if (noteEl) {
+        const noteText = String(pomoState.note || '').trim();
+        if (noteText) {
+          noteEl.textContent = '本轮内容：' + noteText;
+          noteEl.classList.remove('hidden');
+        } else {
+          noteEl.classList.add('hidden');
+        }
+      }
+      if (nextBtn) nextBtn.textContent = isBreak ? '🍅 开始 25 分钟专注' : '☕ 休息 5 分钟';
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+
+      // 标签页标题闪烁提醒（25 秒后自动恢复，或点弹窗立即恢复）
+      let flashTick = 0;
+      _pomoTitleFlashTimer = setInterval(() => {
+        flashTick++;
+        if (flashTick > 28) {
+          clearInterval(_pomoTitleFlashTimer);
+          _pomoTitleFlashTimer = null;
+          if (!pomoState.running) document.title = '✅ 时间到了 · LLY 科研脉络';
+          return;
+        }
+        document.title = (flashTick % 2 === 1)
+          ? (isBreak ? '⏰ 休息结束！· LLY' : '⏰ 番茄钟到了！· LLY')
+          : '🔔 请查收提醒 · LLY 科研脉络';
+      }, 900);
+
+      // 若浏览器允许桌面通知，同步推送系统级弹窗
+      try {
+        if ('Notification' in window && Notification.permission === 'granted') {
+          new Notification(isBreak ? '⏰ 休息结束 · LLY 科研脉络' : '🎉 番茄钟完成 · LLY 科研脉络', {
+            body: isBreak ? '准备开始下一轮科研吧！' : (pomoState.note ? `已完成：${pomoState.note}` : '起来活动一下、喝口水吧！')
+          });
+        }
+      } catch (e) {}
+    }
+
+    function closePomoAlertModal() {
+      stopPomodoroAlarm();
+      const modal = document.getElementById('pomoAlertModal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function startNextPomodoroPhase() {
+      const wasBreak = _pomoLastEndedWasBreak;
+      closePomoAlertModal();
+      if (wasBreak) {
+        setPomodoroPreset(25, '深度专注');
+      } else {
+        setPomodoroPreset(5, '短休放松');
+      }
+      togglePomodoroTimer();
+    }
+
     function setPomodoroPreset(minutes, label) {
+      stopPomodoroAlarm();
       if (pomoState.timerId) { clearInterval(pomoState.timerId); pomoState.timerId = null; }
       pomoState.running = false;
       pomoState.durationSec = Math.max(60, Math.round(minutes) * 60);
@@ -10301,6 +10620,14 @@
         renderPomodoroView();
         return;
       }
+      stopPomodoroAlarm();
+      // 点击开始时立即解锁音频上下文并按需请求桌面通知，防止后台标签页到点被浏览器静音
+      unlockPomodoroAudio();
+      try {
+        if ('Notification' in window && Notification.permission === 'default') {
+          Notification.requestPermission().catch(() => {});
+        }
+      } catch (e) {}
       if (pomoState.remainingSec <= 0) {
         pomoState.remainingSec = pomoState.durationSec;
       }
@@ -10321,6 +10648,7 @@
             recordPomodoroCompletion(pomoState.durationSec / 60);
           }
           renderPomodoroView();
+          openPomoAlertModal(isBreak);
           showToast(isBreak ? '⏰ 休息结束，准备开始下一轮科研！' : '🎉 恭喜完成一个番茄钟！起来活动一下吧');
           return;
         }
