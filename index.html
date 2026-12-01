@@ -95,9 +95,9 @@
     .node-card:hover {
       box-shadow: 0 12px 24px -6px rgba(15, 23, 42, 0.12), 0 4px 8px -3px rgba(15, 23, 42, 0.06);
     }
-    /* 选中态：深墨色外轮廓光晕（不覆盖卡片自身状态色，彻底区分于「进行中」的靛蓝态） */
+    /* 选中态：柔和靛蓝细光晕 + 轻悬浮阴影（清晰但不笨重） */
     .node-selected {
-      box-shadow: 0 0 0 2.5px #0f172a, 0 14px 26px -8px rgba(15, 23, 42, 0.26) !important;
+      box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.58), 0 10px 24px -6px rgba(79, 70, 229, 0.22) !important;
     }
     .btn-primary {
       background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
@@ -2458,6 +2458,7 @@
       wiringFromHubCatId: null,
       wiringFromSide: 'right',
       selectedTaskIds: new Set(),
+      interactionMode: 'idle', // 'idle' | 'drag-node' | 'drag-hub' | 'drag-zone' | 'marquee' | 'pan' | 'pinch' | 'wire'
       draggingMultiStarts: null,
       draggingZoneCatId: null,
       draggingZoneStarts: null,
@@ -2640,7 +2641,7 @@
         setSaveStatus(cacheOk ? 'local' : 'cachefail');
       }
 
-      // GitHub 云同步（15秒防抖合并推送）
+      // GitHub 云同步（5秒防抖合并推送）
       if (isGitHubSyncEnabled()) {
         scheduleGhSync();
       }
@@ -3005,12 +3006,20 @@
       let best = null;
       let bestDist = 34; // 34px 磁吸半径
       candidates.forEach(cand => {
-        const portX = cand.x;
-        const portY = cand.y + PORT_OFFSET_Y;
-        const dist = Math.hypot(worldX - portX, worldY - portY);
-        if (dist < bestDist) {
-          bestDist = dist;
-          best = cand;
+        const cp = getTaskRenderPos(cand);
+        const ch = getNodeHeight(cand);
+        const ports = [
+          { x: cp.x, y: cp.y + ch / 2 },
+          { x: cp.x + NODE_W, y: cp.y + ch / 2 },
+          { x: cp.x + NODE_W / 2, y: cp.y },
+          { x: cp.x + NODE_W / 2, y: cp.y + ch }
+        ];
+        for (let i = 0; i < ports.length; i++) {
+          const dist = Math.hypot(worldX - ports[i].x, worldY - ports[i].y);
+          if (dist < bestDist) {
+            bestDist = dist;
+            best = cand;
+          }
         }
       });
       return best;
@@ -3106,14 +3115,16 @@
     function beginInteractiveWireSession(fromTaskId, startClientX = null, startClientY = null, announce = false, fromSide = 'right') {
       const fromTask = getTaskById(fromTaskId);
       if (!fromTask) return;
-      if (typeof appState.wiringCleanup === 'function') appState.wiringCleanup();
+      if (appState.interactionMode !== 'idle') resetInteractions();
+      appState.interactionMode = 'wire';
       appState.wiringFromTaskId = fromTaskId;
       appState.wiringFromHubCatId = null;
       appState.wiringFromSide = fromSide || 'right';
       appState.wiringSnapTaskId = null;
       appState.wiringGhostPoint = null;
       if (document.body && document.body.classList) document.body.classList.add('is-wiring');
-      const p1 = getBoxSidePort(fromTask.x, fromTask.y, NODE_W, getNodeHeight(fromTask), appState.wiringFromSide);
+      const fromPos = getTaskRenderPos(fromTask);
+      const p1 = getBoxSidePort(fromPos.x, fromPos.y, NODE_W, getNodeHeight(fromTask), appState.wiringFromSide);
       const x1 = p1.x;
       const y1 = p1.y;
 
@@ -3130,7 +3141,8 @@
         if (snapTarget) {
           appState.wiringSnapTaskId = snapTarget.id;
           appState.wiringGhostPoint = null;
-          const smart = computeSmartEdgePath(fromTask.x, fromTask.y, NODE_W, getNodeHeight(fromTask), snapTarget.x, snapTarget.y, NODE_W, getNodeHeight(snapTarget));
+          const sp = getTaskRenderPos(snapTarget);
+          const smart = computeSmartEdgePath(fromPos.x, fromPos.y, NODE_W, getNodeHeight(fromTask), sp.x, sp.y, NODE_W, getNodeHeight(snapTarget));
           appState.wiringTempPathD = smart.d;
         } else {
           appState.wiringSnapTaskId = null;
@@ -3237,14 +3249,16 @@
     function beginHubWireSession(fromCatId, startClientX = null, startClientY = null, fromSide = 'right') {
       const cat = getCategoryById(fromCatId);
       if (!cat) return;
-      if (typeof appState.wiringCleanup === 'function') appState.wiringCleanup();
+      if (appState.interactionMode !== 'idle') resetInteractions();
+      appState.interactionMode = 'wire';
       appState.wiringFromTaskId = null;
       appState.wiringFromHubCatId = fromCatId;
       appState.wiringFromSide = fromSide || 'right';
       appState.wiringSnapTaskId = null;
       appState.wiringGhostPoint = null;
       if (document.body && document.body.classList) document.body.classList.add('is-wiring');
-      const p1 = getBoxSidePort(cat.hubX, cat.hubY, HUB_W, HUB_H, appState.wiringFromSide);
+      const hubPos = getHubRenderPos(cat);
+      const p1 = getBoxSidePort(hubPos.x, hubPos.y, HUB_W, HUB_H, appState.wiringFromSide);
       const x1 = p1.x;
       const y1 = p1.y;
 
@@ -3708,8 +3722,8 @@
                 ${escapeHtml(cat ? cat.name : (item.trashedCatName ? '原属：' + item.trashedCatName + '（已删）' : '（原分类已删除）'))}${item.stage ? ' · ' + escapeHtml(item.stage) : ''} · 删除于 ${escapeHtml(when)}
               </div>
             </div>
-            <button onclick="restoreTaskFromTrash('${item.id}')" class="shrink-0 px-2.5 py-1 rounded-lg text-[12px] font-medium text-emerald-700 bg-emerald-50 hover:bg-emerald-100 transition">恢复</button>
-            <button onclick="purgeTaskFromTrash('${item.id}')" class="shrink-0 px-2.5 py-1 rounded-lg text-[12px] font-medium text-rose-600 bg-rose-50 hover:bg-rose-100 transition">彻底删</button>
+            <button onclick="restoreTaskFromTrash('${escapeHtml(item.id)}')" class="shrink-0 px-2.5 py-1 rounded-lg text-[12px] font-medium text-emerald-700 bg-emerald-50 hover:bg-emerald-100 transition">恢复</button>
+            <button onclick="purgeTaskFromTrash('${escapeHtml(item.id)}')" class="shrink-0 px-2.5 py-1 rounded-lg text-[12px] font-medium text-rose-600 bg-rose-50 hover:bg-rose-100 transition">彻底删</button>
           </div>`;
       }).join('');
     }
@@ -4549,6 +4563,7 @@
     }
 
     function setAppView(view) {
+      if (typeof resetInteractions === 'function' && appState.interactionMode !== 'idle') resetInteractions();
       appState.currentView = view;
       const graphSec = document.getElementById('graphSection');
       const recentSec = document.getElementById('recentSection');
@@ -4566,8 +4581,8 @@
       const mCd = document.getElementById('mViewBtnCountdown');
       const mMemo = document.getElementById('mViewBtnMemo');
 
-      const idleCls = 'px-3 py-1 rounded-lg text-[13px] font-medium transition text-slate-300 hover:text-white';
-      const activeCls = 'px-3 py-1 rounded-lg text-[13px] font-medium transition bg-indigo-600 text-white shadow-sm';
+      const idleCls = 'header-nav-btn px-2.5 py-1 rounded-lg text-[13px] font-medium transition text-slate-300 hover:text-white whitespace-nowrap';
+      const activeCls = 'header-nav-btn px-2.5 py-1 rounded-lg text-[13px] font-medium transition bg-indigo-600 text-white shadow-sm whitespace-nowrap';
       [btnSplit, btnGraph, btnRecent, btnPomo, btnCd].forEach(b => { if (b) b.className = idleCls; });
       if (btnMemo) btnMemo.className = idleCls + ' flex items-center gap-1';
       [mRecent, mPomo, mCd, mMemo].forEach(b => { if (b) b.className = 'flex-1 py-1 rounded-lg text-[12.5px] font-medium text-slate-300 hover:text-white transition'; });
@@ -5274,6 +5289,11 @@
     }
 
     function renderGraphCanvas() {
+      // 若用户正在画布上双击原地改名，跳过本次全量重绘以免销毁正在输入的框
+      if (appState.inlineEditingTaskId) {
+        const activeInp = document.getElementById('inlineNodeTitleInput_' + appState.inlineEditingTaskId);
+        if (activeInp && document.activeElement === activeInp) return;
+      }
       if (appState.draggingNodeId || appState.draggingHubId) {
         renderEdgesOnly();
         return;
@@ -5670,6 +5690,7 @@
                 </div>
               </div>
             `;
+            if (prevScrollTop > 0) container.scrollTop = prevScrollTop;
             return;
           }
         }
@@ -5683,6 +5704,7 @@
             ${renderQuadrantBox('✅ 已完成', '阶段成果记录', 'bg-emerald-100 text-emerald-800', 'bg-emerald-50/50', q4, '暂无已完成记录')}
           </div>
         `;
+        if (prevScrollTop > 0) container.scrollTop = prevScrollTop;
         return;
       }
 
@@ -5829,6 +5851,7 @@
         }
 
         container.innerHTML = memoStripHtml + miniCalHtml + monthListHtml;
+        if (prevScrollTop > 0) container.scrollTop = prevScrollTop;
         return;
       }
 
@@ -6007,11 +6030,7 @@
       }
       if (!appState.inspectorOpen) return;
 
-      let task = getTaskById(appState.selectedTaskId);
-      if (!task && appState.data.tasks.length > 0) {
-        appState.selectedTaskId = appState.data.tasks[0].id;
-        task = appState.data.tasks[0];
-      }
+      const task = getTaskById(appState.selectedTaskId);
 
       if (!task) {
         container.innerHTML = `
@@ -6058,7 +6077,7 @@
             </div>
             <div class="flex items-center gap-1 shrink-0">
               <button type="button" onclick="deleteTask('${task.id}')" class="text-[12.5px] text-slate-400 hover:text-rose-600 font-medium px-1.5 py-0.5 rounded hover:bg-rose-50 transition" title="移入回收站">删除</button>
-              <button type="button" onclick="deselectTask()" class="w-6 h-6 rounded-lg hover:bg-slate-100 text-slate-400 hover:text-slate-700 text-[13px] font-bold flex items-center justify-center transition" title="收起详情面板 (Esc)">✕</button>
+              <button type="button" onclick="closeInspector()" class="w-6 h-6 rounded-lg hover:bg-slate-100 text-slate-400 hover:text-slate-700 text-[13px] font-bold flex items-center justify-center transition" title="收起详情面板">✕</button>
             </div>
           </div>
 
@@ -6376,7 +6395,6 @@
         appState.selectedTaskIds.clear();
         updateMultiSelectUI();
       }
-      appState.inspectorOpen = false;
       applyTaskSelectionDom(prevId, null);
       renderInspector();
     }
@@ -6700,11 +6718,15 @@
       const beforeStatus = task.status;
       const beforeSubs = (task.subtasks || []).map(s => Boolean(s.done));
       if (task.status === 'done') {
-        task.status = 'in_progress';
+        task.status = (task._savedStatusBeforeDone === 'todo' || task._savedStatusBeforeDone === 'in_progress')
+          ? task._savedStatusBeforeDone
+          : 'in_progress';
+        delete task._savedStatusBeforeDone;
         restoreSubtasksFromUndo(task);
-        showToast('↩ 已撤回完成（之前勾选的子步骤进度已保留）');
+        showToast('↩ 已撤回完成（之前的状态与子步骤进度已保留）');
       } else {
-        // Save current subtask states before marking all done so undo never wipes prior progress!
+        // Save current status & subtask states before marking all done so undo never wipes prior progress!
+        task._savedStatusBeforeDone = task.status;
         task._savedSubtasksDone = (task.subtasks || []).map(s => Boolean(s.done));
         task.status = 'done';
         (task.subtasks || []).forEach(s => { s.done = true; });
@@ -6730,19 +6752,29 @@
       if (!task) return;
       const st = (task.subtasks || []).find(s => s.id === subtaskId);
       if (!st) return;
+      const beforeStatus = task.status;
+      const beforeSubs = (task.subtasks || []).map(s => Boolean(s.done));
       st.done = !st.done;
 
       const allDone = task.subtasks.length > 0 && task.subtasks.every(s => s.done);
       if (allDone) {
-        task._savedSubtasksDone = task.subtasks.map((_, i) => i < task.subtasks.length - 1);
+        task._savedStatusBeforeDone = beforeStatus;
+        task._savedSubtasksDone = beforeSubs;
         task.status = 'done';
         const readyParents = getParentsWithAllChildrenDone(task);
         showToast(readyParents.length > 0
           ? `全部子步骤完成！上游「${readyParents[0].title}」的细分项已全部完成`
           : '全部子步骤已完成，节点已标为完成！');
       } else if (task.status === 'done') {
-        task.status = 'in_progress';
+        task.status = (task._savedStatusBeforeDone === 'todo' || task._savedStatusBeforeDone === 'in_progress')
+          ? task._savedStatusBeforeDone
+          : 'in_progress';
       }
+      recordUndo({
+        label: '切换子步骤',
+        before: [{ type: 'status', id: taskId, value: beforeStatus, subs: beforeSubs }],
+        after: [{ type: 'status', id: taskId, value: task.status, subs: (task.subtasks || []).map(s => Boolean(s.done)) }]
+      });
       saveState();
       renderAll();
     }
@@ -6791,8 +6823,23 @@
       _liveFieldTimer = setTimeout(() => {
         saveState();
         renderStatsAndSidebar();
-        renderGraphCanvas();
-        renderRecentTasksList();
+        // 仅改标题/备注时局部更新，避免每 280ms 全量重建画布造成打字卡顿或吞掉原地改名
+        if (field === 'notes') {
+          renderRecentTasksList();
+        } else if (field === 'title') {
+          const cardEl = document.querySelector(`[data-node-id="${taskId}"]`);
+          const titleBox = cardEl ? cardEl.querySelector('[ondblclick*="startInlineTitleEdit"]') : null;
+          if (titleBox && appState.inlineEditingTaskId !== taskId) {
+            titleBox.innerHTML = `${task.status === 'in_progress' ? '<span class="text-indigo-600 mr-0.5" title="进行中">▶</span>' : ''}${escapeHtml(task.title)}`;
+            titleBox.title = `${task.title}（双击可原地改名）`;
+          } else if (!appState.inlineEditingTaskId) {
+            renderGraphCanvas();
+          }
+          renderRecentTasksList();
+        } else {
+          if (!appState.inlineEditingTaskId) renderGraphCanvas();
+          renderRecentTasksList();
+        }
       }, 280);
     }
 
@@ -6853,7 +6900,43 @@
       return Boolean(target.closest('button, input, select, textarea, label, a, .port-dot, .port-out-dot'));
     }
 
+    // 统一交互状态机清理入口（2026-11-30）：开始新交互、切视图或窗口失焦前强制清空旧手势，杜绝状态粘连
+    function resetInteractions() {
+      if (appState.wiringFromTaskId || appState.wiringFromHubCatId) {
+        if (typeof appState.wiringCleanup === 'function') appState.wiringCleanup();
+        appState.wiringFromTaskId = null;
+        appState.wiringFromHubCatId = null;
+        appState.wiringTempPathD = '';
+        appState.wiringSnapTaskId = null;
+        appState.wiringGhostPoint = null;
+        if (document.body && document.body.classList) document.body.classList.remove('is-wiring');
+        renderEdgesOnly();
+      }
+      if (appState.draggedDomEl && appState.draggedDomEl.classList) {
+        appState.draggedDomEl.classList.remove('node-dragging');
+      }
+      const mBox = document.getElementById('marqueeSelectBox');
+      if (mBox) mBox.classList.add('hidden');
+      const vp = document.getElementById('canvasViewport');
+      if (vp && vp.style && vp.style.cursor === 'grabbing') vp.style.cursor = '';
+      appState.draggingNodeId = null;
+      appState.draggingHubId = null;
+      appState.draggingMultiStarts = null;
+      appState.draggingZoneCatId = null;
+      appState.draggingZoneStarts = null;
+      appState.draggedDomEl = null;
+      appState.isMarqueeSelecting = false;
+      appState.isPanningCanvas = false;
+      if (appState.interactionMode !== 'wire') appState.interactionMode = 'idle';
+      appState.isPinchZooming = false;
+      appState.pinchStart = null;
+      appState.alignGuides = [];
+      appState.interactionMode = 'idle';
+    }
+
     function beginDragSession(clientX, clientY, el, taskId, hubId) {
+      if (appState.interactionMode !== 'idle') resetInteractions();
+      appState.interactionMode = taskId ? 'drag-node' : (hubId ? 'drag-hub' : 'idle');
       appState.draggingNodeId = taskId || null;
       appState.draggingHubId = hubId || null;
       appState.draggedDomEl = el;
@@ -6952,6 +7035,8 @@
       if (!cat) return;
       e.preventDefault();
       e.stopPropagation();
+      if (appState.interactionMode !== 'idle') resetInteractions();
+      appState.interactionMode = 'drag-zone';
       appState.draggingZoneCatId = catId;
       appState.hasMovedDuringDrag = false;
       appState.dragStartMouseX = e.clientX;
@@ -6988,6 +7073,8 @@
       if (e.shiftKey && e.button === 0) {
         e.preventDefault();
         const r = vp.getBoundingClientRect();
+        if (appState.interactionMode !== 'idle') resetInteractions();
+        appState.interactionMode = 'marquee';
         appState.isMarqueeSelecting = true;
         appState.marqueeStartX = e.clientX - r.left;
         appState.marqueeStartY = e.clientY - r.top;
@@ -7006,6 +7093,8 @@
         clearMultiSelection();
       }
 
+      if (appState.interactionMode !== 'idle') resetInteractions();
+      appState.interactionMode = 'pan';
       appState.isPanningCanvas = true;
       appState.panStartX = e.clientX;
       appState.panStartY = e.clientY;
@@ -7030,6 +7119,8 @@
           panX: appState.panOffsetX || 0,
           panY: appState.panOffsetY || 0
         };
+        if (appState.interactionMode !== 'idle') resetInteractions();
+        appState.interactionMode = 'pinch';
         appState.isPinchZooming = true;
         appState.isPanningCanvas = false;
         return;
@@ -7091,21 +7182,32 @@
       const overRight = Math.max(0, clientX - (right - margin));
       const overTop = Math.max(0, r.top + margin - clientY);
       const overBottom = Math.max(0, clientY - (bottom - margin));
-      const stepX = Math.max(-26, Math.min(26, (overLeft - overRight) * 0.4));
-      const stepY = Math.max(-26, Math.min(26, (overTop - overBottom) * 0.4));
+      const stepX = Math.round(Math.max(-26, Math.min(26, (overLeft - overRight) * 0.4)));
+      const stepY = Math.round(Math.max(-26, Math.min(26, (overTop - overBottom) * 0.4)));
       if (!stepX && !stepY) return;
 
       const z = appState.zoom || 1;
-      appState.panOffsetX = Math.round((appState.panOffsetX || 0) + stepX);
-      appState.panOffsetY = Math.round((appState.panOffsetY || 0) + stepY);
-      // 画布平移了多少，节点坐标就反向补多少 —— 鼠标下的卡片不会被带着漂
-      appState.dragStartItemX -= stepX / z;
-      appState.dragStartItemY -= stepY / z;
+      const worldDx = stepX / z;
+      const worldDy = stepY / z;
+      appState.panOffsetX = (appState.panOffsetX || 0) + stepX;
+      appState.panOffsetY = (appState.panOffsetY || 0) + stepY;
+      // 画布平移了多少，节点坐标就反向补多少 —— 鼠标下的卡片与多选组都不会漂移
+      appState.dragStartItemX -= worldDx;
+      appState.dragStartItemY -= worldDy;
 
       let moved = null;
       if (appState.draggingNodeId) {
-        moved = getTaskById(appState.draggingNodeId);
-        if (moved) { moved.x -= stepX / z; moved.y -= stepY / z; }
+        if (appState.draggingMultiStarts && appState.draggingMultiStarts.length > 1) {
+          appState.draggingMultiStarts.forEach(item => {
+            item.x -= worldDx;
+            item.y -= worldDy;
+            item.task.x -= worldDx;
+            item.task.y -= worldDy;
+          });
+        } else {
+          moved = getTaskById(appState.draggingNodeId);
+          if (moved) { moved.x -= worldDx; moved.y -= worldDy; }
+        }
       } else if (appState.draggingHubId) {
         moved = getCategoryById(appState.draggingHubId);
         if (moved) { moved.hubX -= stepX / z; moved.hubY -= stepY / z; }
@@ -7164,8 +7266,9 @@
                 item.task.x = Math.round(item.x + dxCanvas);
                 item.task.y = Math.round(item.y + dyCanvas);
                 if (item.el) {
-                  item.el.style.left = item.task.x + 'px';
-                  item.el.style.top = item.task.y + 'px';
+                  const ro = getCatRenderOffset(item.task.categoryId);
+                  item.el.style.left = (item.task.x + ro.dx) + 'px';
+                  item.el.style.top = (item.task.y + ro.dy) + 'px';
                 }
               });
             } else {
@@ -7258,18 +7361,19 @@
         const dxCanvas = dxScreen / (appState.zoom || 1);
         const dyCanvas = dyScreen / (appState.zoom || 1);
         const zs = appState.draggingZoneStarts;
+        const zOff = getCatRenderOffset(zs.cat.id);
         zs.cat.hubX = Math.round(zs.hubX + dxCanvas);
         zs.cat.hubY = Math.round(zs.hubY + dyCanvas);
         if (zs.hubEl) {
-          zs.hubEl.style.left = zs.cat.hubX + 'px';
-          zs.hubEl.style.top = zs.cat.hubY + 'px';
+          zs.hubEl.style.left = (zs.cat.hubX + zOff.dx) + 'px';
+          zs.hubEl.style.top = (zs.cat.hubY + zOff.dy) + 'px';
         }
         zs.tasks.forEach(item => {
           item.task.x = Math.round(item.x + dxCanvas);
           item.task.y = Math.round(item.y + dyCanvas);
           if (item.el) {
-            item.el.style.left = item.task.x + 'px';
-            item.el.style.top = item.task.y + 'px';
+            item.el.style.left = (item.task.x + zOff.dx) + 'px';
+            item.el.style.top = (item.task.y + zOff.dy) + 'px';
           }
         });
         scheduleEdgesRender();
@@ -7397,8 +7501,9 @@
             if (!appState.selectedTaskIds) appState.selectedTaskIds = new Set();
             appState.selectedTaskIds.clear();
             getFilteredTasks().forEach(t => {
+              const tp = getTaskRenderPos(t);
               const th = getNodeHeight(t);
-              if (t.x + NODE_W >= wx1 && t.x <= wx2 && t.y + th >= wy1 && t.y <= wy2) {
+              if (tp.x + NODE_W >= wx1 && tp.x <= wx2 && tp.y + th >= wy1 && tp.y <= wy2) {
                 appState.selectedTaskIds.add(t.id);
               }
             });
@@ -7580,8 +7685,10 @@
         if (appState.stageQuickTaskId) { hideStageQuickMenu(); return; }
         // 按弹窗真实层叠顺序关闭（栈由 initModalStackObserver 自动维护）
         if (closeTopModal()) return;
-        if (appState.inspectorOpen || appState.selectedTaskId || (appState.selectedTaskIds && appState.selectedTaskIds.size)) {
+        if (appState.selectedTaskId || (appState.selectedTaskIds && appState.selectedTaskIds.size)) {
           deselectTask();
+        } else if (appState.inspectorOpen) {
+          closeInspector();
         }
       } else if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
         // Ctrl+Enter：任何时候都能新建记录（包括在输入框里）
@@ -8633,7 +8740,7 @@
       }
       setSaveStatus('pending');
       clearTimeout(dirWriteTimer);
-      dirWriteTimer = setTimeout(flushDirWrite, 15000);
+      dirWriteTimer = setTimeout(flushDirWrite, 3500);
     }
 
     // 写入串行化：多次保存排队执行，只让最后一次真正落盘，避免旧内容后写覆盖新内容
@@ -9030,11 +9137,11 @@
           <div class="rounded-2xl ${st.bg} border ${st.border} shadow-sm p-3.5 flex flex-col justify-between gap-2.5 min-h-[150px] transition hover:shadow-md">
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-1.5">
-                <button type="button" onclick="toggleMemoPin('${m.id}')" title="${m.pinned ? '取消置顶' : '置顶便签'}" class="text-[12px] px-1.5 py-0.5 rounded-md ${m.pinned ? 'bg-amber-300/80 text-amber-950 font-bold' : 'bg-white/60 text-slate-400 hover:text-amber-700'}">📌${m.pinned ? ' 已置顶' : ''}</button>
+                <button type="button" onmousedown="event.preventDefault()" onclick="toggleMemoPin('${m.id}')" title="${m.pinned ? '取消置顶' : '置顶便签'}" class="text-[12px] px-1.5 py-0.5 rounded-md ${m.pinned ? 'bg-amber-300/80 text-amber-950 font-bold' : 'bg-white/60 text-slate-400 hover:text-amber-700'}">📌${m.pinned ? ' 已置顶' : ''}</button>
                 <span class="text-[11px] text-slate-400 tabular-nums">${escapeHtml(dt)}</span>
               </div>
               <div class="flex items-center gap-1">
-                ${['amber','emerald','violet','rose'].map(c => `<button type="button" onclick="changeMemoColor('${m.id}', '${c}')" class="w-3.5 h-3.5 rounded-full bg-${c}-300 border ${m.color===c?'border-slate-700 scale-110':'border-white/80 opacity-60 hover:opacity-100'} transition" title="切换颜色"></button>`).join('')}
+                ${['amber','emerald','violet','rose'].map(c => `<button type="button" onmousedown="event.preventDefault()" onclick="changeMemoColor('${m.id}', '${c}')" class="w-3.5 h-3.5 rounded-full bg-${c}-300 border ${m.color===c?'border-slate-700 scale-110':'border-white/80 opacity-60 hover:opacity-100'} transition" title="切换颜色"></button>`).join('')}
               </div>
             </div>
             <textarea rows="3" onblur="updateMemoText('${m.id}', this.value)" class="w-full flex-1 bg-transparent ${st.text} text-[13px] leading-relaxed focus:outline-none focus:bg-white/70 rounded-lg p-1.5 resize-none">${escapeHtml(m.text)}</textarea>
@@ -9428,7 +9535,7 @@
     // GitHub 私有仓库双向同步引擎（6秒防抖合并推送 + 立即同步 + SHA 冲突保护）
     // =========================================================================
     const GH_SYNC_KEY = 'lly_github_sync_cfg_v1';
-    const GH_DEBOUNCE_MS = 15000;
+    const GH_DEBOUNCE_MS = 5000;
     let ghSyncTimer = null;
 
     function loadGitHubConfig() {
@@ -9596,16 +9703,20 @@
         branch: cfg.branch
       };
       if (sha) body.sha = sha;
+      const payloadStr = JSON.stringify(body);
+      // 页面隐藏/离开瞬间仅在 < 60KB 时启用 keepalive（避免超出浏览器 64KB 上限被静默丢弃）
+      const useKeepalive = (typeof document !== 'undefined' && document.visibilityState === 'hidden' && payloadStr.length < 60000);
       const resp = await ghFetchWithTimeout(ghContentsUrl(cfg, false), {
         method: 'PUT',
         cache: 'no-store',
+        keepalive: useKeepalive,
         headers: {
           'Authorization': 'Bearer ' + cfg.token,
           'Accept': 'application/vnd.github+json',
           'Content-Type': 'application/json',
           'X-GitHub-Api-Version': '2022-11-28'
         },
-        body: JSON.stringify(body)
+        body: payloadStr
       });
       if (resp.status === 409) {
         return { conflict: true, status: resp.status };
@@ -11040,7 +11151,7 @@
       if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
       // 便签墙 / 倒计日 / 番茄钟等纯内容页：交还浏览器原生右键，
       // 不再弹导图操作菜单（那里出现「新增科研工作」纯属误伤，也无法复制便签文字）
-      if (t && t.closest && t.closest('#memoSection, #countdownSection, #pomodoroSection')) return;
+      if (t && t.closest && t.closest('#recentSection, #memoSection, #countdownSection, #pomodoroSection')) return;
       e.preventDefault();
       hideContextMenu();
       const menu = buildContextMenu(e.clientX, e.clientY, t);
