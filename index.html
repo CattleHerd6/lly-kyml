@@ -65,8 +65,8 @@
       color: #0f172a;
     }
     .canvas-grid {
-      background-color: #e9eef5;
-      background-image: radial-gradient(#adbacb 1.2px, transparent 1.2px);
+      background-color: #f3f5f9;
+      background-image: radial-gradient(#cfd7e3 1px, transparent 1px);
       background-size: 24px 24px;
     }
     /* 触摸补全（2026-11-28）：画布区域交给应用自己处理手势（拖拽/捏合缩放），禁止浏览器页面滚动与双击缩放 */
@@ -548,7 +548,7 @@
       height: 92px !important;
       min-height: 92px !important;
       max-height: 92px !important;
-      padding: 7px 10px !important;
+      padding: 7px 10px 7px 12px !important;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -814,49 +814,47 @@
 
     /* ===== 手机端自适应（<768px 自动切入纯看板 + 快速记一笔模式，隐藏画布） ===== */
     .mobile-only { display: none !important; }
-    @media (max-width: 767px) {
-      .desktop-only { display: none !important; }
-      .mobile-only { display: flex !important; }
-      #leftSidebar { display: none !important; }
-      #graphSection { display: none !important; }
-      #recentSection:not(.hidden), #pomodoroSection:not(.hidden), #countdownSection:not(.hidden), #memoSection:not(.hidden) {
-        display: flex !important;
-        width: 100% !important;
-        max-width: 100% !important;
-        flex: 1 1 0% !important;
-        border-right: none !important;
-      }
-      #detailInspector:not(.hidden) {
-        position: fixed !important;
-        inset: 0 !important;
-        width: 100% !important;
-        max-width: 100% !important;
-        height: 100vh !important;
-        z-index: 45 !important;
-        border: none !important;
-      }
+    body.is-mobile-layout .desktop-only { display: none !important; }
+    body.is-mobile-layout .mobile-only { display: flex !important; }
+    body.is-mobile-layout #leftSidebar { display: none !important; }
+    body.is-mobile-layout #graphSection { display: none !important; }
+    body.is-mobile-layout #recentSection:not(.hidden), body.is-mobile-layout #pomodoroSection:not(.hidden), body.is-mobile-layout #countdownSection:not(.hidden), body.is-mobile-layout #memoSection:not(.hidden) {
+      display: flex !important;
+      width: 100% !important;
+      max-width: 100% !important;
+      flex: 1 1 0% !important;
+      border-right: none !important;
+    }
+    body.is-mobile-layout #detailInspector:not(.hidden) {
+      position: fixed !important;
+      inset: 0 !important;
+      width: 100% !important;
+      max-width: 100% !important;
+      height: 100vh !important;
+      z-index: 45 !important;
+      border: none !important;
+    }
       /* 移动端触控目标优化：放大勾选框、筛选控件与按钮热区，减少误触 */
-      #recentSection input[type="checkbox"] {
-        width: 20px !important;
-        height: 20px !important;
-        margin-top: 2px;
-      }
-      #recentSection button,
-      #recentSection select,
-      .mobile-only button {
-        min-height: 36px;
-      }
-      #recentTasksList [data-board-task-id] {
-        padding: 12px 12px !important;
-      }
-      #recentTasksList [data-board-task-id] .text-\[13px\] {
-        font-size: 14.5px !important;
-        line-height: 1.4 !important;
-      }
-      #quickMemoInput {
-        min-height: 40px;
-        font-size: 14px !important;
-      }
+    body.is-mobile-layout #recentSection input[type="checkbox"] {
+      width: 20px !important;
+      height: 20px !important;
+      margin-top: 2px;
+    }
+    body.is-mobile-layout #recentSection button,
+    body.is-mobile-layout #recentSection select,
+    body.is-mobile-layout .mobile-only button {
+      min-height: 36px;
+    }
+    body.is-mobile-layout #recentTasksList [data-board-task-id] {
+      padding: 12px 12px !important;
+    }
+    body.is-mobile-layout #recentTasksList [data-board-task-id] .text-\[13px\] {
+      font-size: 14.5px !important;
+      line-height: 1.4 !important;
+    }
+    body.is-mobile-layout #quickMemoInput {
+      min-height: 40px;
+      font-size: 14px !important;
     }
 
 
@@ -1085,7 +1083,153 @@
     .mini-cal-dots { display: flex; align-items: center; justify-content: center; gap: 2px; height: 5px; margin-top: 1px; }
     .mini-cal-dot { width: 4px; height: 4px; border-radius: 9999px; }
     .flex-nowrap { flex-wrap: nowrap; }
-    #syncNowBtn { min-width: 108px; justify-content: center; }
+    #syncNowBtn { width: 116px; min-width: 116px; flex-shrink: 0; justify-content: center; overflow: hidden; white-space: nowrap; }
+    .node-fixed-card::before { content: ''; position: absolute; left: -1px; top: 12px; bottom: 12px; width: 3px; border-radius: 0 3px 3px 0; background: transparent; pointer-events: none; }
+    .node-status-todo::before { background: #cbd5e1; }
+    .node-status-doing::before { background: #6366f1; }
+    .node-status-done::before { background: #34d399; }
+    /* 离线补齐 + 10色课题色系 + 统一现代下拉框 + 悬浮毛玻璃控制栏（2026-12-02） */
+    .pl-8 { padding-left: 2rem; }
+    .bg-emerald-50\/40 { background-color: rgba(236, 253, 245, 0.50); }
+    .bg-blue-50 { background-color: #eff6ff; }
+    .bg-blue-100 { background-color: #dbeafe; }
+    .bg-blue-600 { background-color: #2563eb; }
+    .text-blue-800 { color: #1e40af; }
+    .border-blue-400 { border-color: #60a5fa; }
+    .bg-teal-50 { background-color: #f0fdfa; }
+    .bg-teal-100 { background-color: #ccfbf1; }
+    .bg-teal-600 { background-color: #0d9488; }
+    .text-teal-800 { color: #115e59; }
+    .border-teal-400 { border-color: #2dd4bf; }
+    .bg-orange-50 { background-color: #fff7ed; }
+    .bg-orange-100 { background-color: #ffedd5; }
+    .bg-orange-600 { background-color: #ea580c; }
+    .text-orange-800 { color: #9a3412; }
+    .border-orange-400 { border-color: #fb923c; }
+    .bg-violet-600 { background-color: #7c3aed; }
+    .border-violet-400 { border-color: #a78bfa; }
+    .bg-slate-600 { background-color: #475569; }
+    .border-slate-400 { border-color: #94a3b8; }
+
+    /* 统一全局下拉框：去掉生硬的系统默认箭头，换成精致的细线箭头 */
+    select {
+      appearance: none;
+      -webkit-appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 0.6rem center;
+      background-size: 14px 14px;
+      padding-right: 1.85rem !important;
+      cursor: pointer;
+    }
+
+    /* 卡片细节：更柔和的悬浮质感 + 2 行长标题支持 */
+    .node-card {
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.03);
+    }
+    .node-in-progress {
+      background-color: #f8f9ff !important;
+      box-shadow: 0 4px 14px -4px rgba(79, 70, 229, 0.16), 0 1px 2px rgba(79, 70, 229, 0.06);
+    }
+    .node-title-2line {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      line-height: 1.32;
+      word-break: break-word;
+    }
+
+    /* 画布左下角半透明毛玻璃控制胶囊（撤销/缩放/铺满/起点） */
+    .canvas-float-dock {
+      position: absolute;
+      left: 14px;
+      bottom: 14px;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 6px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(226, 232, 240, 0.9);
+      box-shadow: 0 8px 24px -6px rgba(15, 23, 42, 0.12), 0 2px 6px -1px rgba(15, 23, 42, 0.05);
+    }
+    .canvas-float-dock .dock-sep {
+      width: 1px;
+      height: 16px;
+      background: #e2e8f0;
+      margin: 0 2px;
+      flex-shrink: 0;
+    }
+    .canvas-float-dock .dock-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      height: 28px;
+      padding: 0 8px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 500;
+      color: #475569;
+      white-space: nowrap;
+      transition: background-color 0.14s ease, color 0.14s ease;
+    }
+    .canvas-float-dock .dock-btn:hover:not(:disabled) {
+      background: #eef2ff;
+      color: #4338ca;
+    }
+
+    /* 课题主题色块选择器（替代生硬下拉框） */
+    .color-swatch-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .color-swatch-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 8px;
+      border-radius: 10px;
+      border: 1.5px solid #e2e8f0;
+      background: #ffffff;
+      font-size: 12px;
+      font-weight: 500;
+      color: #475569;
+      transition: all 0.14s ease;
+    }
+    .color-swatch-pill:hover {
+      border-color: #cbd5e1;
+      background: #f8fafc;
+    }
+    .color-swatch-pill.is-active {
+      border-color: #4f46e5;
+      background: #eef2ff;
+      color: #312e81;
+      font-weight: 600;
+      box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.16);
+    }
+    .color-swatch-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 9999px;
+      flex-shrink: 0;
+      box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
+    }
+    #toastBox { transform: translateY(8px); }
+    #toastBox:not(.opacity-0) { transform: translateY(0); }
+    @keyframes llyModalFade { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes llyModalPop { from { opacity: 0; transform: translateY(8px) scale(0.985); } to { opacity: 1; transform: none; } }
+    .modal-anim { animation: llyModalFade 0.16s ease-out; }
+    .modal-anim > div { animation: llyModalPop 0.2s cubic-bezier(0.16, 1, 0.3, 1); }
+    @keyframes icoSpin { to { transform: rotate(360deg); } }
+    .ico-spin { animation: icoSpin 1s linear infinite; }
+    body.space-pan #canvasViewport, body.space-pan .node-card { cursor: grab !important; }
+    @media (prefers-reduced-motion: reduce) { .modal-anim, .modal-anim > div, .ico-spin { animation: none !important; } }
     .overflow-x-auto { overflow-x: auto; }
     .font-normal { font-weight: 400; }
     .max-w-sm { max-width: 24rem; }
@@ -1101,11 +1245,6 @@
   <!-- Top Desktop App Window Bar -->
   <header id="appHeader" class="bg-slate-900 text-white px-4 py-2.5 flex flex-nowrap items-center justify-between gap-2 border-b border-slate-800 shrink-0 z-30 overflow-x-auto">
     <div class="flex items-center gap-2.5 shrink-0">
-      <div class="hidden sm:flex items-center gap-1.5 mr-0.5">
-        <span class="w-3 h-3 rounded-full bg-rose-500/90 inline-block"></span>
-        <span class="w-3 h-3 rounded-full bg-amber-400/90 inline-block"></span>
-        <span class="w-3 h-3 rounded-full bg-emerald-500/90 inline-block"></span>
-      </div>
       <div class="flex items-center gap-2">
         <div class="px-2 h-7 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center font-bold text-[13px] shadow-md ring-1 ring-white/20 tracking-wider shrink-0">
           LLY
@@ -1128,14 +1267,15 @@
       <button id="viewBtnRecent" onclick="setAppView('recent')" class="header-nav-btn px-2.5 py-1 rounded-lg text-[13px] font-medium transition text-slate-300 hover:text-white whitespace-nowrap">
         近期看板
       </button>
+      <span style="width:1px;height:16px;background:#475569;margin:0 4px;flex-shrink:0"></span>
       <button id="viewBtnPomodoro" onclick="setAppView('pomodoro')" class="header-nav-btn px-2.5 py-1 rounded-lg text-[13px] font-medium transition text-slate-300 hover:text-white whitespace-nowrap">
-        🍅 番茄钟
+        <svg class="w-3.5 h-3.5" style="display:inline-block;vertical-align:-0.14em;flex-shrink:0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2h4"/><path d="m12 14 3-3"/><circle cx="12" cy="14" r="8"/></svg> 番茄钟
       </button>
       <button id="viewBtnCountdown" onclick="setAppView('countdown')" class="header-nav-btn px-2.5 py-1 rounded-lg text-[13px] font-medium transition text-slate-300 hover:text-white whitespace-nowrap">
-        📅 倒计日
+        <svg class="w-3.5 h-3.5" style="display:inline-block;vertical-align:-0.14em;flex-shrink:0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg> 倒计日
       </button>
       <button id="viewBtnMemo" onclick="setAppView('memo')" class="header-nav-btn px-2.5 py-1 rounded-lg text-[13px] font-medium transition text-slate-300 hover:text-white flex items-center gap-1 whitespace-nowrap">
-        <span>📝 便签</span>
+        <span><svg class="w-3.5 h-3.5" style="display:inline-block;vertical-align:-0.14em;flex-shrink:0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.5 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8.5Z"/><path d="M15 3v5h6"/></svg> 便签</span>
         <span id="navMemoBadge" class="hidden px-1.5 py-0 rounded-full text-[11px] font-bold bg-amber-400/90 text-slate-900 leading-4">0</span>
       </button>
     </div>
@@ -1143,26 +1283,26 @@
     <!-- Right Actions -->
     <div class="flex items-center gap-1.5 shrink-0 whitespace-nowrap">
       <button id="exportRecordBtn" onclick="openExportRecordModal()" class="header-act-btn px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 hover:text-white text-[12.5px] font-medium flex items-center gap-1 transition whitespace-nowrap" title="导出科研记录（梳理版文字 / 汇报长图 / 白板脉络图）">
-        <span>📤 导出</span>
+        <span><svg class="w-3.5 h-3.5" style="display:inline-block;vertical-align:-0.14em;flex-shrink:0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/></svg> 导出</span>
       </button>
       <button id="syncNowBtn" onclick="syncNowAll()" class="header-act-btn px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-[12.5px] font-medium flex items-center gap-1 transition whitespace-nowrap" title="点击立即保存并同步（快捷键 Ctrl+S）">
-        <span>☁️ 同步</span>
+        <span><svg class="w-3.5 h-3.5" style="display:inline-block;vertical-align:-0.14em;flex-shrink:0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg> 同步</span>
       </button>
       <button id="ghSyncSettingsBtn" onclick="openGitHubSyncModal()" class="header-act-btn px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 hover:text-white text-[12.5px] font-medium transition whitespace-nowrap" title="数据与同步中心（本地文件夹 / GitHub / 导入导出 / 启动器）">
-        ⚙ 数据
+        <svg class="w-3.5 h-3.5" style="display:inline-block;vertical-align:-0.14em;flex-shrink:0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></svg> 数据
       </button>
       <button id="helpGuideBtn" onclick="openHelpGuideModal()" class="header-act-btn px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 hover:text-white text-[12.5px] font-semibold transition whitespace-nowrap" title="打开使用指南">
-        ?
+        <svg class="w-3.5 h-3.5" style="display:inline-block;vertical-align:-0.14em;flex-shrink:0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
       </button>
     </div>
   </header>
 
   <!-- Mobile 3-Tab Switcher (Kanban / Pomodoro / Countdowns) -->
   <div class="mobile-only bg-slate-900 border-b border-slate-800 px-3 py-1.5 items-center justify-center gap-1.5 shrink-0 z-20">
-    <button id="mViewBtnRecent" onclick="setAppView('recent')" class="flex-1 py-1 rounded-lg text-[12.5px] font-semibold bg-indigo-600 text-white transition">📋 看板</button>
-    <button id="mViewBtnPomodoro" onclick="setAppView('pomodoro')" class="flex-1 py-1 rounded-lg text-[12.5px] font-medium text-slate-300 hover:text-white transition">🍅 番茄钟</button>
-    <button id="mViewBtnCountdown" onclick="setAppView('countdown')" class="flex-1 py-1 rounded-lg text-[12.5px] font-medium text-slate-300 hover:text-white transition">📅 倒计日</button>
-    <button id="mViewBtnMemo" onclick="setAppView('memo')" class="flex-1 py-1 rounded-lg text-[12.5px] font-medium text-slate-300 hover:text-white transition">📝 便签</button>
+    <button id="mViewBtnRecent" onclick="setAppView('recent')" class="flex-1 py-1 rounded-lg text-[12.5px] font-semibold bg-indigo-600 text-white transition"><svg class="w-3.5 h-3.5" style="display:inline-block;vertical-align:-0.14em;flex-shrink:0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/><path d="M13 6h8"/><path d="M13 12h8"/><path d="M13 18h8"/></svg> 看板</button>
+    <button id="mViewBtnPomodoro" onclick="setAppView('pomodoro')" class="flex-1 py-1 rounded-lg text-[12.5px] font-medium text-slate-300 hover:text-white transition"><svg class="w-3.5 h-3.5" style="display:inline-block;vertical-align:-0.14em;flex-shrink:0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2h4"/><path d="m12 14 3-3"/><circle cx="12" cy="14" r="8"/></svg> 番茄钟</button>
+    <button id="mViewBtnCountdown" onclick="setAppView('countdown')" class="flex-1 py-1 rounded-lg text-[12.5px] font-medium text-slate-300 hover:text-white transition"><svg class="w-3.5 h-3.5" style="display:inline-block;vertical-align:-0.14em;flex-shrink:0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg> 倒计日</button>
+    <button id="mViewBtnMemo" onclick="setAppView('memo')" class="flex-1 py-1 rounded-lg text-[12.5px] font-medium text-slate-300 hover:text-white transition"><svg class="w-3.5 h-3.5" style="display:inline-block;vertical-align:-0.14em;flex-shrink:0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.5 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8.5Z"/><path d="M15 3v5h6"/></svg> 便签</button>
   </div>
 
   <!-- Main Workspace Area -->
@@ -1202,8 +1342,8 @@
 
       <!-- Compact Footer: Archive & Trash only -->
       <div class="p-2.5 border-t border-slate-100 bg-slate-50/70 grid grid-cols-2 gap-1.5 shrink-0">
-        <button id="sidebarArchiveBtn" onclick="openArchiveModal()" title="查看已归档的课题脉络" class="text-[12px] text-slate-600 hover:text-amber-700 font-medium px-2 py-1.5 rounded-xl bg-white hover:bg-amber-50 border border-slate-200/80 hover:border-amber-200 transition text-center truncate">📦 归档</button>
-        <button id="sidebarTrashBtn" onclick="openTrashModal()" title="打开回收站" class="text-[12px] text-slate-600 hover:text-rose-600 font-medium px-2 py-1.5 rounded-xl bg-white hover:bg-rose-50 border border-slate-200/80 hover:border-rose-200 transition text-center truncate">🗑 回收站</button>
+        <button id="sidebarArchiveBtn" onclick="openArchiveModal()" title="查看已归档的课题脉络" class="text-[12px] text-slate-600 hover:text-amber-700 font-medium px-2 py-1.5 rounded-xl bg-white hover:bg-amber-50 border border-slate-200/80 hover:border-amber-200 transition text-center truncate"><svg class="w-3.5 h-3.5" style="display:inline-block;vertical-align:-0.14em;flex-shrink:0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="5" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></svg> 归档</button>
+        <button id="sidebarTrashBtn" onclick="openTrashModal()" title="打开回收站" class="text-[12px] text-slate-600 hover:text-rose-600 font-medium px-2 py-1.5 rounded-xl bg-white hover:bg-rose-50 border border-slate-200/80 hover:border-rose-200 transition text-center truncate"><svg class="w-3.5 h-3.5" style="display:inline-block;vertical-align:-0.14em;flex-shrink:0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M10 11v6"/><path d="M14 11v6"/></svg> 回收站</button>
       </div>
     </aside>
 
@@ -1227,9 +1367,10 @@
               <button type="button" id="depthBtnAll" onclick="setOverviewDepth('all')" class="px-2 py-0.5 rounded-md font-medium text-slate-600 hover:text-slate-900 transition">全部</button>
             </div>
           </div>
-          <div class="canvas-toolbar flex items-center gap-1.5 flex-wrap">
+          <div class="canvas-toolbar flex items-center gap-2 flex-wrap">
             <div class="relative flex items-center">
-              <input id="searchNodeInput" oninput="handleSearchInput(this.value)" type="text" placeholder="🔍 搜索节点或备注..." class="text-[13px] bg-slate-100/90 border border-slate-200/90 rounded-xl pl-3 pr-6 py-1.5 w-40 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition" />
+              <span style="position:absolute;left:10px;top:50%;transform:translateY(-50%);color:#94a3b8;pointer-events:none"><svg class="w-3.5 h-3.5" style="display:inline-block;vertical-align:-0.14em;flex-shrink:0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span>
+              <input id="searchNodeInput" oninput="handleSearchInput(this.value)" type="text" placeholder="搜索节点或备注 (Ctrl+K)" class="text-[13px] bg-slate-100/90 border border-slate-200/90 rounded-xl pl-8 pr-6 py-1.5 w-52 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition" />
               <button id="clearSearchBtn" type="button" onclick="clearSearchInput()" title="清空搜索" class="hidden absolute right-2 text-[12px] text-slate-400 hover:text-slate-700 font-bold leading-none">✕</button>
             </div>
             <div class="relative inline-flex items-center" id="layoutMenuWrap">
@@ -1239,33 +1380,22 @@
               <button type="button" onclick="toggleLayoutMenu(event)" class="btn-soft px-1.5 py-1.5 rounded-r-xl text-slate-500 hover:text-indigo-700 text-[12px] font-bold" title="更多整理方式：课题块紧凑拼合 / 经典向右树状重排">▾</button>
               <div id="layoutModeMenu" class="hidden absolute right-0 top-full mt-1.5 w-56 py-1.5 rounded-xl bg-white border border-slate-200 shadow-xl z-50 text-[12.5px] text-slate-700">
                 <button type="button" onclick="hideLayoutMenu(); autoLayoutNodes(true)" class="ctx-item">
-                  <span class="ctx-icon">📐</span>
+                  <span class="ctx-icon"><svg class="w-3.5 h-3.5" style="display:inline-block;vertical-align:-0.14em;flex-shrink:0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg></span>
                   <span class="flex-1"><span class="font-semibold block">就近对齐整理</span><span class="text-[11px] text-slate-400">保留四向摆位，微调对齐防重叠</span></span>
                 </button>
                 <button type="button" onclick="hideLayoutMenu(); packCategoryBlocksTightly(true)" class="ctx-item">
-                  <span class="ctx-icon">🧲</span>
+                  <span class="ctx-icon"><svg class="w-3.5 h-3.5" style="display:inline-block;vertical-align:-0.14em;flex-shrink:0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h4v8a3 3 0 0 0 6 0V3h4v8a7 7 0 0 1-14 0V3Z"/><path d="M5 8h4"/><path d="M15 8h4"/></svg></span>
                   <span class="flex-1"><span class="font-semibold block">课题块紧凑拼合</span><span class="text-[11px] text-slate-400">锁住内部四向摆位，拉近各课题</span></span>
                 </button>
                 <div class="ctx-sep"></div>
                 <button type="button" onclick="hideLayoutMenu(); autoLayoutTreeClassic(true)" class="ctx-item">
-                  <span class="ctx-icon">🌿</span>
+                  <span class="ctx-icon"><svg class="w-3.5 h-3.5" style="display:inline-block;vertical-align:-0.14em;flex-shrink:0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="16" y="16" width="6" height="6" rx="1"/><path d="M12 8v4"/><path d="M5 16v-2a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v2"/></svg></span>
                   <span class="flex-1"><span class="font-semibold block">向右树状重排</span><span class="text-[11px] text-slate-400">经典从左到右层级脉络排版</span></span>
                 </button>
               </div>
             </div>
             <button id="undoLayoutBtn" type="button" onclick="undoAutoLayout()" class="hidden btn-soft px-2.5 py-1.5 rounded-xl text-amber-700 text-[12.5px] font-semibold" title="撤回刚刚的排版，恢复之前坐标">
-              ↩ 撤销排版
-            </button>
-            <div class="flex items-center bg-slate-100 rounded-xl p-0.5 border border-slate-200/80">
-              <button onclick="zoomCanvas(-0.1)" class="px-2 py-1 rounded-lg hover:bg-white text-slate-700 text-[13px] font-bold transition" title="缩小">-</button>
-              <button id="zoomLabel" type="button" onclick="resetZoom()" class="text-[13px] text-slate-600 hover:text-indigo-600 hover:bg-white rounded-md py-0.5 w-11 text-center font-semibold transition" title="点击恢复 100% 缩放">100%</button>
-              <button onclick="zoomCanvas(0.1)" class="px-2 py-1 rounded-lg hover:bg-white text-slate-700 text-[13px] font-bold transition" title="放大">+</button>
-            </div>
-            <button onclick="fitCanvasToScreen()" class="btn-soft px-2.5 py-1.5 rounded-xl text-slate-700 hover:text-indigo-700 text-[13px] font-medium" title="将当前可见脉络缩放铺满整个画布窗口，一眼看全">
-              ⛶ 铺满
-            </button>
-            <button onclick="resetCanvasPosition()" class="btn-soft px-2.5 py-1.5 rounded-xl text-indigo-700 text-[13px] font-semibold" title="回到顶部/居中起点（全部主题回到顶部，单课题居中）">
-              ⌖ 起点
+              <svg class="w-3.5 h-3.5" style="display:inline-block;vertical-align:-0.14em;flex-shrink:0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg> 撤销排版
             </button>
             <button id="toggleInspectorBtn" onclick="toggleInspectorDrawer()" class="btn-soft px-3 py-1.5 rounded-xl text-slate-700 text-[13px] font-medium" title="展开或收起右侧详情编辑栏">
               侧栏详情
@@ -1276,11 +1406,11 @@
         <!-- Archive Preview Banner (shown only when viewing an archived category on canvas) -->
         <div id="archivePreviewBanner" class="hidden bg-amber-50 border-b border-amber-200 px-4 py-2 flex items-center justify-between gap-2 text-[13px] text-amber-900 z-10 shrink-0">
           <div class="flex items-center gap-2 min-w-0">
-            <span class="px-2 py-0.5 rounded-md bg-amber-200/80 text-amber-900 font-bold text-[12px] shrink-0">📦 归档预览</span>
+            <span class="px-2 py-0.5 rounded-md bg-amber-200/80 text-amber-900 font-bold text-[12px] shrink-0">归档预览</span>
             <span id="archivePreviewText" class="truncate text-amber-800 font-medium"></span>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
-            <button type="button" onclick="unarchiveCurrentPreview()" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[12px] font-semibold transition">↩ 取消归档</button>
+            <button type="button" onclick="unarchiveCurrentPreview()" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[12px] font-semibold transition">取消归档</button>
             <button type="button" onclick="exitArchivePreview()" class="btn-soft px-2.5 py-1 rounded-lg text-slate-700 text-[12px] font-medium">← 返回活跃工作区</button>
           </div>
         </div>
@@ -1291,6 +1421,18 @@
             <div id="zonesContainer" class="absolute inset-0 pointer-events-none" style="z-index: 1;"></div>
             <svg id="edgesSvg" style="overflow: visible; z-index: 5;" class="absolute inset-0 w-full h-full pointer-events-none" xmlns="http://www.w3.org/2000/svg"></svg>
             <div id="nodesContainer" class="absolute inset-0" style="z-index: 10;"></div>
+          </div>
+          <!-- 画布左下角半透明悬浮控制条：撤销/重做 · 缩放 · 铺满 · 起点 -->
+          <div class="canvas-float-dock" onmousedown="event.stopPropagation()" ontouchstart="event.stopPropagation()" onclick="event.stopPropagation()" ondblclick="event.stopPropagation()">
+            <button id="undoGlobalBtn" type="button" onclick="doUndo()" class="dock-btn" title="撤销 (Ctrl+Z)"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
+            <button id="redoGlobalBtn" type="button" onclick="doRedo()" class="dock-btn" title="重做 (Ctrl+Shift+Z)"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button>
+            <span class="dock-sep"></span>
+            <button type="button" onclick="zoomCanvas(-0.1)" class="dock-btn font-bold" title="缩小">−</button>
+            <button id="zoomLabel" type="button" onclick="resetZoom()" class="dock-btn font-semibold tabular-nums" style="min-width:44px" title="点击恢复 100% 缩放">100%</button>
+            <button type="button" onclick="zoomCanvas(0.1)" class="dock-btn font-bold" title="放大">+</button>
+            <span class="dock-sep"></span>
+            <button type="button" onclick="fitCanvasToScreen()" class="dock-btn" title="将当前可见脉络缩放铺满画布 (F)"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg><span>铺满</span></button>
+            <button type="button" onclick="resetCanvasPosition()" class="dock-btn" title="回到视图起点"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M22 12h-4"/><path d="M6 12H2"/><path d="M12 6V2"/><path d="M12 22v-4"/></svg><span>起点</span></button>
           </div>
           <div id="marqueeSelectBox" class="hidden"></div>
           <div id="multiSelectBanner" class="hidden absolute bottom-3 left-1/2 -translate-x-1/2 z-40 px-3.5 py-1.5 rounded-full bg-slate-900/90 text-white text-[12px] font-medium shadow-lg flex items-center gap-2.5">
@@ -1316,10 +1458,10 @@
             </div>
             <select id="recentFilterSelect" onchange="handleRecentFilterChange(this.value)" class="text-[13px] bg-slate-100 border border-slate-200 rounded-lg px-2 py-1 text-slate-700 font-medium focus:outline-none">
               <option value="all">全部队列</option>
-              <option value="recent">仅看🔥星标/急件</option>
-              <option value="doing">仅看▶进行中</option>
-              <option value="todo">仅看⏳常规待办</option>
-              <option value="done">仅看✅已完成</option>
+              <option value="recent">仅看星标/急件</option>
+              <option value="doing">仅看进行中</option>
+              <option value="todo">仅看常规待办</option>
+              <option value="done">仅看已完成</option>
             </select>
           </div>
         </div>
@@ -1346,7 +1488,7 @@
       <section id="pomodoroSection" class="hidden flex-1 bg-slate-50 flex-col h-full overflow-y-auto">
         <div class="max-w-2xl w-full mx-auto px-4 py-8 flex flex-col items-center gap-6">
           <div class="text-center">
-            <h2 class="text-[20px] font-bold text-slate-800 tracking-tight">🍅 科研专注番茄钟</h2>
+            <h2 class="text-[20px] font-bold text-slate-800 tracking-tight"><svg class="w-5 h-5" style="display:inline-block;vertical-align:-0.14em;flex-shrink:0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2h4"/><path d="m12 14 3-3"/><circle cx="12" cy="14" r="8"/></svg> 科研专注番茄钟</h2>
             <p class="text-[13px] text-slate-500 mt-1">切到导图或看板时计时器会在后台继续运行，标签栏同步显示倒计时</p>
           </div>
 
@@ -1378,15 +1520,20 @@
               </div>
             </div>
 
+            <div id="pomoBoundTaskWrap" class="hidden w-full items-center justify-between gap-2 px-3 py-2 rounded-xl bg-indigo-50/80 border border-indigo-200/70 text-[12.5px]">
+              <span class="flex items-center gap-1.5 min-w-0 text-indigo-800"><svg class="w-3.5 h-3.5" style="display:inline-block;vertical-align:-0.14em;flex-shrink:0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg><span id="pomoBoundTaskTitle" class="truncate font-semibold"></span></span>
+              <button type="button" onclick="unbindPomodoroTask()" class="text-slate-400 hover:text-rose-500 px-1 shrink-0" title="解除与卡片的绑定">✕</button>
+            </div>
+            <label class="w-full flex items-center justify-center gap-1.5 text-[12px] text-slate-500 cursor-pointer"><input type="checkbox" id="pomoWriteBackChk" checked onchange="togglePomoWriteBack(this.checked)" />完成番茄后把专注记录写回绑定卡片备注</label>
             <input id="pomoFocusNote" type="text" placeholder="选填：这次专注打算做什么？（如：整理电镜图 / 读两篇文献）"
               oninput="updatePomodoroNote(this.value)"
               class="w-full text-center text-[13px] bg-slate-50 focus:bg-white border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition" />
 
             <div class="flex items-center justify-center gap-2.5 w-full">
-              <button type="button" id="pomoStartPauseBtn" onclick="togglePomodoroTimer()" class="btn-primary flex-1 py-2.5 px-5 rounded-xl text-[14px] font-semibold text-white">▶ 开始专注</button>
-              <button type="button" onclick="resetPomodoroTimer()" class="btn-soft py-2.5 px-4 rounded-xl text-[13px] font-medium text-slate-700">↺ 重置</button>
-              <button type="button" id="pomoMuteBtn" onclick="togglePomodoroMute()" class="btn-soft py-2.5 px-3 rounded-xl text-[13px] font-medium text-slate-700" title="开关到点提示音">🔊</button>
-              <button type="button" onclick="testPomodoroRing()" class="btn-soft py-2.5 px-3 rounded-xl text-[12.5px] font-medium text-indigo-700" title="试听番茄钟到点铃声">🔔 试听</button>
+              <button type="button" id="pomoStartPauseBtn" onclick="togglePomodoroTimer()" class="btn-primary flex-1 py-2.5 px-5 rounded-xl text-[14px] font-semibold text-white"><svg class="w-3.5 h-3.5" style="display:inline-block;vertical-align:-0.14em;flex-shrink:0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 3 14 9-14 9V3Z"/></svg> 开始专注</button>
+              <button type="button" onclick="resetPomodoroTimer()" class="btn-soft py-2.5 px-4 rounded-xl text-[13px] font-medium text-slate-700"><svg class="w-3.5 h-3.5" style="display:inline-block;vertical-align:-0.14em;flex-shrink:0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg> 重置</button>
+              <button type="button" id="pomoMuteBtn" onclick="togglePomodoroMute()" class="btn-soft py-2.5 px-3 rounded-xl text-[13px] font-medium text-slate-700" title="开关到点提示音"><svg class="w-3.5 h-3.5" style="display:inline-block;vertical-align:-0.14em;flex-shrink:0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg></button>
+              <button type="button" onclick="testPomodoroRing()" class="btn-soft py-2.5 px-3 rounded-xl text-[12.5px] font-medium text-indigo-700" title="试听番茄钟到点铃声"><svg class="w-3.5 h-3.5" style="display:inline-block;vertical-align:-0.14em;flex-shrink:0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 7 3 9H3c0-2 3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg> 试听</button>
             </div>
           </div>
 
@@ -1409,7 +1556,7 @@
         <div class="max-w-4xl w-full mx-auto px-4 py-6 space-y-5">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 class="text-[20px] font-bold text-slate-800 tracking-tight">📅 重要日期倒计日</h2>
+              <h2 class="text-[20px] font-bold text-slate-800 tracking-tight"><svg class="w-5 h-5" style="display:inline-block;vertical-align:-0.14em;flex-shrink:0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg> 重要日期倒计日</h2>
               <p class="text-[13px] text-slate-500 mt-0.5">独立记录投稿截稿、开题答辩、组会汇报等大节点，自动随 GitHub 与本地文件夹同步</p>
             </div>
             <button type="button" onclick="openCountdownModal(null)" class="btn-primary px-4 py-2 rounded-xl text-white text-[13.5px] font-semibold flex items-center gap-1.5">
@@ -1425,7 +1572,7 @@
         <div class="max-w-5xl w-full mx-auto px-4 py-6 space-y-5">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 class="text-[20px] font-bold text-slate-800 tracking-tight">📝 科研纯便签墙</h2>
+              <h2 class="text-[20px] font-bold text-slate-800 tracking-tight"><svg class="w-5 h-5" style="display:inline-block;vertical-align:-0.14em;flex-shrink:0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.5 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8.5Z"/><path d="M15 3v5h6"/></svg> 科研纯便签墙</h2>
               <p class="text-[13px] text-slate-500 mt-0.5">存放临时灵感、组会随记、实验碎念——完全独立于待办进度统计，支持一键转为正式导图卡片，自动同步本地与 GitHub</p>
             </div>
             <div class="flex items-center gap-2 text-[12px] text-slate-500">
@@ -1538,14 +1685,9 @@
           <input id="inputCatTarget" type="text" onkeydown="if(event.key==='Enter' && !event.isComposing && event.keyCode!==229){event.preventDefault(); submitNewCategory();}" placeholder="一句话写目标，可以不填" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-[13px]" />
         </div>
         <div>
-          <label class="block font-semibold text-slate-700 mb-1">大类主题色</label>
-          <select id="inputCatColor" class="w-full border border-slate-300 rounded-xl px-2.5 py-2 text-[13px] bg-white">
-            <option value="indigo">靛蓝 (Indigo)</option>
-            <option value="emerald">翠绿 (Emerald)</option>
-            <option value="amber">琥珀 (Amber)</option>
-            <option value="rose">玫红 (Rose)</option>
-            <option value="cyan">天蓝 (Sky)</option>
-          </select>
+          <label class="block font-semibold text-slate-700 mb-1.5">大类主题色</label>
+          <input id="inputCatColor" type="hidden" value="indigo" />
+          <div id="catColorSwatchGrid" class="color-swatch-grid"></div>
         </div>
       </div>
       <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex justify-end gap-2">
@@ -1757,10 +1899,15 @@
             <label class="block font-semibold text-slate-700 mb-1">卡片颜色</label>
             <select id="inputCdColor" class="w-full border border-slate-300 rounded-xl px-2.5 py-2 text-[13px] bg-white">
               <option value="rose">玫红（高优先）</option>
-              <option value="amber">琥珀橙</option>
+              <option value="orange">暖橙</option>
+              <option value="amber">琥珀</option>
               <option value="indigo" selected>靛蓝</option>
+              <option value="blue">钴蓝</option>
+              <option value="cyan">晴蓝</option>
+              <option value="teal">青碧</option>
               <option value="emerald">翠绿</option>
-              <option value="cyan">天蓝</option>
+              <option value="violet">紫罗兰</option>
+              <option value="slate">岩灰</option>
             </select>
           </div>
         </div>
@@ -1906,7 +2053,7 @@
   <div id="memoModal" class="fixed inset-0 bg-slate-900/45 hidden items-center justify-center z-50 p-4">
     <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md overflow-hidden">
       <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
-        <h3 id="memoModalTitle" class="font-bold text-slate-800 text-[15px]">📝 新增便签</h3>
+        <h3 id="memoModalTitle" class="font-bold text-slate-800 text-[15px]"><svg class="w-4 h-4" style="display:inline-block;vertical-align:-0.14em;flex-shrink:0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.5 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8.5Z"/><path d="M15 3v5h6"/></svg> 新增便签</h3>
         <button onclick="closeMemoModal()" class="w-7 h-7 rounded-lg hover:bg-slate-100 text-slate-400 hover:text-slate-600 text-[13px] font-bold">✕</button>
       </div>
       <div class="p-5 space-y-3.5 text-[13px]">
@@ -1960,7 +2107,7 @@
           <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-[12.5px]">
             <div class="space-y-1">
               <div class="font-semibold text-slate-600">卡片外观区分</div>
-              <div><span class="inline-block px-1.5 py-0.2 rounded border-2 border-slate-900 bg-white text-slate-800 font-semibold text-[11px]">深墨色外框</span> = 当前选中卡片（保留原状态色）</div>
+              <div><span class="inline-block px-1.5 py-0.2 rounded bg-white text-indigo-700 font-semibold text-[11px]" style="box-shadow:0 0 0 2px rgba(99,102,241,.58)">靛蓝柔光晕</span> = 当前选中卡片；左侧色条 = 灰待办 / 靛蓝进行中 / 绿已完成，淡色「等前置」= 前置未完成</div>
               <div><span class="inline-block px-1.5 py-0.2 rounded border-2 border-indigo-500 bg-indigo-50 text-indigo-800 font-semibold text-[11px]">▶ 靛蓝底框</span> = 正在「进行中」</div>
               <div><span class="inline-block px-1.5 py-0.2 rounded border border-emerald-300 bg-emerald-50 text-slate-400 font-semibold text-[11px]">柔和浅绿字</span> = 「已完成」（浅色清爽无删除线）</div>
             </div>
@@ -1971,6 +2118,17 @@
               <div><span class="px-1.5 py-0.2 rounded bg-rose-100 text-rose-700 font-semibold font-mono">红底</span> 逾期 · <span class="px-1.5 py-0.2 rounded bg-amber-100 text-amber-800 font-semibold font-mono">橙底</span> 今明 · <span class="px-1.5 py-0.2 rounded bg-indigo-100 text-indigo-700 font-mono">蓝底</span> 7天内 · <span class="px-1.5 py-0.2 rounded bg-sky-100 text-sky-800 font-mono">天蓝</span> 7天后</div>
             </div>
           </div>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-indigo-50/60 border border-indigo-200/70 space-y-1.5">
+          <div class="font-bold text-indigo-900 text-[13.5px]">⌨️ 快捷键速览（2026-12-02 新增）</div>
+          <ul class="space-y-1 text-[12.5px] text-slate-700 pl-4" style="list-style: disc;">
+            <li><strong>Ctrl/⌘+Z</strong> 撤销 · <strong>Ctrl/⌘+Shift+Z / Ctrl+Y</strong> 重做（画布工具条也有对应按钮）</li>
+            <li><strong>Ctrl/⌘+Enter</strong> 新建卡片 · <strong>Ctrl/⌘+D</strong> 复制选中卡片 · <strong>Delete</strong> 删除进回收站（可恢复）</li>
+            <li><strong>方向键</strong> 微调选中卡片位置（<strong>Shift</strong> 加速）· <strong>空格 + 拖拽</strong> 平移画布 · <strong>F</strong> 铺满窗口 · <strong>Ctrl/⌘+K</strong> 搜索节点</li>
+            <li><strong>1 / 2 / 3</strong> 切换 分栏 / 全屏导图 / 近期看板 · <strong>Ctrl/⌘+S</strong> 立即保存同步 · <strong>Esc</strong> 逐层取消</li>
+            <li>前置未完成的待办卡片会<strong>淡色显示「等前置」</strong>并在看板沉底（不禁止开工）；右键卡片可选「<strong>专注此任务</strong>」绑定番茄钟，完成后专注记录可写回卡片备注。</li>
+          </ul>
         </div>
 
         <div class="p-3.5 rounded-xl bg-emerald-50/60 border border-emerald-200/70 space-y-1.5">
@@ -1986,13 +2144,13 @@
           <div class="font-bold text-amber-900 text-[13.5px]">☁️ 4. 无感双端同步、智能合并与 7 天备份</div>
           <ul class="space-y-1 text-[12.5px] text-slate-700 pl-4" style="list-style: disc;">
             <li><strong>无感拉取 + 三方智能合并</strong>：一端有改动而另一端未改时，切回窗口或点同步会<strong>静默拉取不弹窗</strong>；两端改了不同卡片/便签或电脑拖了坐标、手机改了状态时会自动合并，真冲突时提供「<strong>✨ 智能合并两端</strong>」。</li>
-            <li><strong>自动保存与 7 天备份</strong>：停手 <strong>15 秒</strong>后自动写入本地文件夹并同步 GitHub（同时自动留存本地与云端近 7 天每日备份），随时可按 <strong>Ctrl + S</strong> 立即同步。</li>
+            <li><strong>自动保存与 7 天备份</strong>：停手后自动写入本地文件夹（约 <strong>3.5 秒</strong>防抖）并同步 GitHub（约 <strong>5 秒</strong>防抖）（同时自动留存本地与云端近 7 天每日备份），随时可按 <strong>Ctrl + S</strong> 立即同步。</li>
             <li><strong>数据中心、安全与离线运行</strong>：本页面已内置全部原生 CSS、<strong>0 第三方网络依赖</strong>，断网也能完整使用；GitHub 同步请使用仅授单仓库 Contents 权限的细粒度 PAT，设备丢失或口令泄漏请立即在 GitHub 吊销。点右上角 <strong>⚙ 数据</strong> 可管理本地文件夹、口令与 Edge 启动器。</li>
           </ul>
         </div>
       </div>
       <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between shrink-0">
-        <span class="text-[12px] text-slate-400">快捷键：Ctrl+Enter 新增工作 · Ctrl+S 立即同步 · Esc 关闭弹窗</span>
+        <span class="text-[12px] text-slate-400">快捷键：Ctrl+Z 撤销 · Ctrl+Enter 新增 · Ctrl+K 搜索 · F 铺满 · 空格拖拽平移 · 详见上方「快捷键速览」</span>
         <button onclick="closeHelpGuideModal()" class="btn-primary px-4 py-1.5 rounded-xl text-white text-[13px] font-semibold">知道了</button>
       </div>
     </div>
@@ -2024,12 +2182,65 @@
     const CURRENT_SCHEMA_VERSION = '3.0';
 
     const COLOR_PALETTE = {
-      indigo: { bg: 'bg-indigo-50', border: 'border-indigo-400', badge: 'bg-indigo-600 text-white', lightBadge: 'bg-indigo-100 text-indigo-800', stroke: '#4f46e5', zoneBg: 'rgba(238, 242, 255, 0.28)', zoneBorder: 'rgba(129, 140, 248, 0.36)' },
-      emerald: { bg: 'bg-emerald-50', border: 'border-emerald-500', badge: 'bg-emerald-600 text-white', lightBadge: 'bg-emerald-100 text-emerald-800', stroke: '#059669', zoneBg: 'rgba(236, 253, 245, 0.26)', zoneBorder: 'rgba(16, 185, 129, 0.34)' },
-      amber: { bg: 'bg-amber-50', border: 'border-amber-400', badge: 'bg-amber-600 text-white', lightBadge: 'bg-amber-100 text-amber-800', stroke: '#d97706', zoneBg: 'rgba(255, 251, 235, 0.32)', zoneBorder: 'rgba(245, 158, 11, 0.36)' },
-      rose: { bg: 'bg-rose-50', border: 'border-rose-400', badge: 'bg-rose-600 text-white', lightBadge: 'bg-rose-100 text-rose-800', stroke: '#e11d48', zoneBg: 'rgba(255, 241, 242, 0.28)', zoneBorder: 'rgba(244, 63, 94, 0.34)' },
-      cyan: { bg: 'bg-sky-50', border: 'border-sky-400', badge: 'bg-sky-600 text-white', lightBadge: 'bg-sky-100 text-sky-800', stroke: '#0284c7', zoneBg: 'rgba(240, 249, 255, 0.30)', zoneBorder: 'rgba(56, 189, 248, 0.36)' }
+      indigo:  { label: '靛蓝', bg: 'bg-indigo-50',  border: 'border-indigo-400',  badge: 'bg-indigo-600 text-white',  lightBadge: 'bg-indigo-100 text-indigo-800',  stroke: '#4f46e5', zoneBg: 'rgba(238, 242, 255, 0.24)', zoneBorder: 'rgba(129, 140, 248, 0.32)' },
+      blue:    { label: '钴蓝', bg: 'bg-blue-50',    border: 'border-blue-400',    badge: 'bg-blue-600 text-white',    lightBadge: 'bg-blue-100 text-blue-800',      stroke: '#2563eb', zoneBg: 'rgba(239, 246, 255, 0.24)', zoneBorder: 'rgba(96, 165, 250, 0.34)' },
+      cyan:    { label: '晴蓝', bg: 'bg-sky-50',     border: 'border-sky-400',     badge: 'bg-sky-600 text-white',     lightBadge: 'bg-sky-100 text-sky-800',        stroke: '#0284c7', zoneBg: 'rgba(240, 249, 255, 0.24)', zoneBorder: 'rgba(56, 189, 248, 0.34)' },
+      teal:    { label: '青碧', bg: 'bg-teal-50',    border: 'border-teal-400',    badge: 'bg-teal-600 text-white',    lightBadge: 'bg-teal-100 text-teal-800',      stroke: '#0d9488', zoneBg: 'rgba(240, 253, 250, 0.24)', zoneBorder: 'rgba(45, 212, 191, 0.34)' },
+      emerald: { label: '翠绿', bg: 'bg-emerald-50', border: 'border-emerald-500', badge: 'bg-emerald-600 text-white', lightBadge: 'bg-emerald-100 text-emerald-800', stroke: '#059669', zoneBg: 'rgba(236, 253, 245, 0.22)', zoneBorder: 'rgba(16, 185, 129, 0.32)' },
+      amber:   { label: '琥珀', bg: 'bg-amber-50',   border: 'border-amber-400',   badge: 'bg-amber-600 text-white',   lightBadge: 'bg-amber-100 text-amber-800',    stroke: '#d97706', zoneBg: 'rgba(255, 251, 235, 0.26)', zoneBorder: 'rgba(245, 158, 11, 0.34)' },
+      orange:  { label: '暖橙', bg: 'bg-orange-50',  border: 'border-orange-400',  badge: 'bg-orange-600 text-white',  lightBadge: 'bg-orange-100 text-orange-800',  stroke: '#ea580c', zoneBg: 'rgba(255, 247, 237, 0.26)', zoneBorder: 'rgba(251, 146, 60, 0.34)' },
+      rose:    { label: '玫红', bg: 'bg-rose-50',    border: 'border-rose-400',    badge: 'bg-rose-600 text-white',    lightBadge: 'bg-rose-100 text-rose-800',      stroke: '#e11d48', zoneBg: 'rgba(255, 241, 242, 0.24)', zoneBorder: 'rgba(244, 63, 94, 0.32)' },
+      violet:  { label: '紫罗兰', bg: 'bg-violet-50', border: 'border-violet-400', badge: 'bg-violet-600 text-white',  lightBadge: 'bg-violet-100 text-violet-800',  stroke: '#7c3aed', zoneBg: 'rgba(245, 243, 255, 0.24)', zoneBorder: 'rgba(167, 139, 250, 0.34)' },
+      slate:   { label: '岩灰', bg: 'bg-slate-50',   border: 'border-slate-400',   badge: 'bg-slate-600 text-white',   lightBadge: 'bg-slate-200 text-slate-700',    stroke: '#475569', zoneBg: 'rgba(248, 250, 252, 0.36)', zoneBorder: 'rgba(148, 163, 184, 0.36)' }
     };
+
+    const ICON_PATHS = {
+      'cloud': '<path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>',
+      'refresh': '<path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 21v-5h5"/>',
+      'upload': '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/>',
+      'download': '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>',
+      'database': '<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/>',
+      'help': '<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',
+      'timer': '<path d="M10 2h4"/><path d="m12 14 3-3"/><circle cx="12" cy="14" r="8"/>',
+      'calendar': '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/>',
+      'sticky': '<path d="M15.5 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8.5Z"/><path d="M15 3v5h6"/>',
+      'star': '<path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01Z"/>',
+      'edit': '<path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/>',
+      'list-checks': '<path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/><path d="M13 6h8"/><path d="M13 12h8"/><path d="M13 18h8"/>',
+      'file-text': '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>',
+      'search': '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+      'trash': '<path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M10 11v6"/><path d="M14 11v6"/>',
+      'archive': '<rect x="2" y="3" width="20" height="5" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/>',
+      'link': '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
+      'plus': '<path d="M5 12h14"/><path d="M12 5v14"/>',
+      'minus': '<path d="M5 12h14"/>',
+      'check': '<path d="M20 6 9 17l-5-5"/>',
+      'x': '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+      'undo': '<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
+      'redo': '<path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/>',
+      'maximize': '<path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/>',
+      'crosshair': '<circle cx="12" cy="12" r="10"/><path d="M22 12h-4"/><path d="M6 12H2"/><path d="M12 6V2"/><path d="M12 22v-4"/>',
+      'play': '<path d="m6 3 14 9-14 9V3Z"/>',
+      'pause': '<rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/>',
+      'bell': '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 7 3 9H3c0-2 3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
+      'volume': '<path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>',
+      'volume-x': '<path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="m22 9-6 6"/><path d="m16 9 6 6"/>',
+      'rotate-ccw': '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>',
+      'layout-grid': '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/>',
+      'magnet': '<path d="M5 3h4v8a3 3 0 0 0 6 0V3h4v8a7 7 0 0 1-14 0V3Z"/><path d="M5 8h4"/><path d="M15 8h4"/>',
+      'network': '<rect x="9" y="2" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="16" y="16" width="6" height="6" rx="1"/><path d="M12 8v4"/><path d="M5 16v-2a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v2"/>',
+      'copy': '<rect x="8" y="8" width="14" height="14" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
+      'unlock': '<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/>',
+      'save': '<path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"/><path d="M17 21v-8H7v8"/><path d="M7 3v5h8"/>',
+      'alert': '<path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+      'folder': '<path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/>',
+      'arrow-up': '<path d="M12 19V5"/><path d="m5 12 7-7 7 7"/>',
+      'arrow-down': '<path d="M12 5v14"/><path d="m19 12-7 7-7-7"/>',
+    };
+    function icon(name, cls, filled) {
+      const p = ICON_PATHS[name] || '';
+      return '<svg class="' + (cls || 'w-3.5 h-3.5') + '" style="display:inline-block;vertical-align:-0.14em;flex-shrink:0" viewBox="0 0 24 24" fill="' + (filled ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>';
+    }
 
     // Helper for relative ISO dates so demo data and date calculations are always accurate
     function getOffsetISODate(daysOffset) {
@@ -2835,29 +3046,30 @@
       const kids = getDownstreamTasks(t.id);
       const done = t.status === 'done';
       const depRemoveItems = deps.length === 0
-        ? [{ icon: '➖', label: '移除前置（当前无前置）', disabled: true }]
+        ? [{ icon: icon('minus'), label: '移除前置（当前无前置）', disabled: true }]
         : deps.map(depId => {
             const dt = getTaskById(depId);
             const name = dt ? dt.title.slice(0, 14) : depId;
             return {
-              icon: '➖',
+              icon: icon('minus'),
               label: `断开前置：${name}`,
               action: () => toggleTaskDep(t.id, depId)
             };
           });
       return [
         { label: null, header: t.title.slice(0, 22) },
-        { icon: '✏️', label: '编辑详情（展开并聚焦）', action: () => { focusInspectorTitle(t.id); } },
-        { icon: '➕', label: '衍生下一步', action: () => openNewTaskModal(t.id, t.categoryId) },
+        { icon: icon('edit'), label: '编辑详情（展开并聚焦）', action: () => { focusInspectorTitle(t.id); } },
+        { icon: icon('plus'), label: '衍生下一步', action: () => openNewTaskModal(t.id, t.categoryId) },
         { sep: true },
-        { icon: '🔗', label: '从此节点拉出连线…', action: () => startWireFromTask(t.id) },
+        { icon: icon('link'), label: '从此节点拉出连线…', action: () => startWireFromTask(t.id) },
         ...depRemoveItems,
         { sep: true },
         { icon: done ? '↩' : '✓', label: done ? '撤回完成' : '标记完成', action: () => toggleTaskComplete(t.id) },
-        { icon: '🔥', label: t.isRecent ? '取消星标' : '加星标置顶', action: () => toggleRecentQuick(t.id) },
+        { icon: icon('star'), label: t.isRecent ? '取消星标' : '加星标置顶', action: () => toggleRecentQuick(t.id) },
+        { icon: icon('timer'), label: '专注此任务（番茄钟）', action: () => bindPomodoroTask(t.id) },
         { sep: true },
-        { icon: '📋', label: '复制为新记录', action: () => duplicateTask(t.id) },
-        { icon: '🗑', label: '移到回收站', danger: true, action: () => moveTaskToTrash(t.id) },
+        { icon: icon('copy'), label: '复制为新记录', action: () => duplicateTask(t.id) },
+        { icon: icon('trash'), label: '移到回收站', danger: true, action: () => moveTaskToTrash(t.id) },
         ...(kids.length ? [{ label: null, header: `包含 ${kids.length} 项细分/下游` }] : [])
       ];
     }
@@ -2870,9 +3082,9 @@
         { label: null, header: '连线关系' },
         { icon: '↖', label: `定位上游：${fromTask.title.slice(0, 14)}`, action: () => selectTaskAndFocusCanvas(fromId) },
         { icon: '↘', label: `定位下游：${toTask.title.slice(0, 14)}`, action: () => selectTaskAndFocusCanvas(toId) },
-        { icon: '✎', label: getEdgeLabel(fromId, toId) ? '编辑连线标注' : '添加连线文字标注', action: () => openEdgeLabelModal(fromId, toId) },
+        { icon: icon('edit'), label: getEdgeLabel(fromId, toId) ? '编辑连线标注' : '添加连线文字标注', action: () => openEdgeLabelModal(fromId, toId) },
         { sep: true },
-        { icon: '✂️', label: '断开这条连线', danger: true, action: () => toggleTaskDep(toId, fromId) }
+        { icon: icon('x'), label: '断开这条连线', danger: true, action: () => toggleTaskDep(toId, fromId) }
       ]);
     }
 
@@ -2934,22 +3146,22 @@
       if (cat.archived) {
         return [
           { label: null, header: cat.name + '（已归档）' },
-          { icon: '↩', label: '取消归档（恢复到工作区）', action: () => unarchiveCategory(catId) },
-          { icon: '📤', label: '导出该课题', action: () => exportCategory(catId) },
+          { icon: icon('undo'), label: '取消归档（恢复到工作区）', action: () => unarchiveCategory(catId) },
+          { icon: icon('upload'), label: '导出该课题', action: () => exportCategory(catId) },
           { sep: true },
-          { icon: '🗑', label: '删除分类', danger: true, action: () => openDeleteCatModal(catId) },
+          { icon: icon('trash'), label: '删除分类', danger: true, action: () => openDeleteCatModal(catId) },
           { label: null, header: `${count} 条记录` }
         ];
       }
       return [
         { label: null, header: cat.name },
-        { icon: '📂', label: '只看这个分类', action: () => selectCategory(catId) },
-        { icon: '➕', label: '在此分类新增记录', action: () => openNewTaskModal(null, catId) },
+        { icon: icon('folder'), label: '只看这个分类', action: () => selectCategory(catId) },
+        { icon: icon('plus'), label: '在此分类新增记录', action: () => openNewTaskModal(null, catId) },
         { sep: true },
-        { icon: '✏️', label: '编辑分类', action: () => openCategoryModal(catId) },
-        { icon: '📦', label: '归档此课题', action: () => archiveCategory(catId) },
-        { icon: '📤', label: '导出该分类', action: () => exportCategory(catId) },
-        { icon: '🗑', label: '删除分类', danger: true, action: () => openDeleteCatModal(catId) },
+        { icon: icon('edit'), label: '编辑分类', action: () => openCategoryModal(catId) },
+        { icon: icon('archive'), label: '归档此课题', action: () => archiveCategory(catId) },
+        { icon: icon('upload'), label: '导出该分类', action: () => exportCategory(catId) },
+        { icon: icon('trash'), label: '删除分类', danger: true, action: () => openDeleteCatModal(catId) },
         { label: null, header: `${count} 条记录` }
       ];
     }
@@ -2961,35 +3173,35 @@
       const idx = activeCats.findIndex(c => c.id === catId);
       return [
         { label: null, header: cat.name },
-        { icon: '📂', label: '只看这个分类', action: () => selectCategory(catId) },
-        { icon: '➕', label: '在此分类新增记录', action: () => openNewTaskModal(null, catId) },
+        { icon: icon('folder'), label: '只看这个分类', action: () => selectCategory(catId) },
+        { icon: icon('plus'), label: '在此分类新增记录', action: () => openNewTaskModal(null, catId) },
         { sep: true },
-        { icon: '⬆', label: '上移一位', disabled: idx <= 0, action: () => moveCategoryOrder(catId, -1) },
-        { icon: '⬇', label: '下移一位', disabled: idx < 0 || idx >= activeCats.length - 1, action: () => moveCategoryOrder(catId, 1) },
+        { icon: icon('arrow-up'), label: '上移一位', disabled: idx <= 0, action: () => moveCategoryOrder(catId, -1) },
+        { icon: icon('arrow-down'), label: '下移一位', disabled: idx < 0 || idx >= activeCats.length - 1, action: () => moveCategoryOrder(catId, 1) },
         { sep: true },
-        { icon: '✏️', label: '编辑分类', action: () => openCategoryModal(catId) },
-        { icon: '📦', label: '归档此课题', action: () => archiveCategory(catId) },
-        { icon: '📤', label: '导出该分类', action: () => exportCategory(catId) },
-        { icon: '🗑', label: '删除分类', danger: true, action: () => openDeleteCatModal(catId) }
+        { icon: icon('edit'), label: '编辑分类', action: () => openCategoryModal(catId) },
+        { icon: icon('archive'), label: '归档此课题', action: () => archiveCategory(catId) },
+        { icon: icon('upload'), label: '导出该分类', action: () => exportCategory(catId) },
+        { icon: icon('trash'), label: '删除分类', danger: true, action: () => openDeleteCatModal(catId) }
       ];
     }
 
     function canvasContextMenu(x, y) {
       return [
-        { icon: '➕', label: '在这里新增记录', action: () => createTaskAtCanvasPoint(x, y) },
+        { icon: icon('plus'), label: '在这里新增记录', action: () => createTaskAtCanvasPoint(x, y) },
         { sep: true },
-        { icon: '🧭', label: '自动整理脉络', action: () => autoLayoutNodes(true) },
-        { icon: '⌖', label: '回到起点', action: () => resetCanvasPosition() },
+        { icon: icon('crosshair'), label: '自动整理脉络', action: () => autoLayoutNodes(true) },
+        { icon: icon('crosshair'), label: '回到起点', action: () => resetCanvasPosition() },
         { sep: true },
-        { icon: '🔍', label: '放大', action: () => zoomCanvas(0.1) },
-        { icon: '🔎', label: '缩小', action: () => zoomCanvas(-0.1) }
+        { icon: icon('search'), label: '放大', action: () => zoomCanvas(0.1) },
+        { icon: icon('search'), label: '缩小', action: () => zoomCanvas(-0.1) }
       ];
     }
 
     function otherContextMenu() {
       return [
-        { icon: '➕', label: '新增科研工作', action: () => openNewTaskModal(null) },
-        { icon: '🗑', label: '打开回收站', action: () => openTrashModal() }
+        { icon: icon('plus'), label: '新增科研工作', action: () => openNewTaskModal(null) },
+        { icon: icon('trash'), label: '打开回收站', action: () => openTrashModal() }
       ];
     }
 
@@ -4570,7 +4782,6 @@
     }
 
     function setAppView(view) {
-      appState._narrowPrevView = null;
       if (typeof resetInteractions === 'function' && appState.interactionMode !== 'idle') resetInteractions();
       appState.currentView = view;
       const graphSec = document.getElementById('graphSection');
@@ -4657,10 +4868,10 @@
       document.getElementById('statDoneCount').textContent = String(doneCount);
 
       const archiveBtn = document.getElementById('sidebarArchiveBtn');
-      if (archiveBtn) archiveBtn.textContent = archivedCats.length > 0 ? `📦 归档 (${archivedCats.length})` : '📦 归档';
+      if (archiveBtn) archiveBtn.innerHTML = icon('archive', 'w-3 h-3') + (archivedCats.length > 0 ? ` 归档 (${archivedCats.length})` : ' 归档');
       const trashBtn = document.getElementById('sidebarTrashBtn');
       const trashLen = ensureTrash().length;
-      if (trashBtn) trashBtn.textContent = trashLen > 0 ? `🗑 回收站 (${trashLen})` : '🗑 回收站';
+      if (trashBtn) trashBtn.innerHTML = icon('trash', 'w-3 h-3') + (trashLen > 0 ? ` 回收站 (${trashLen})` : ' 回收站');
 
       const btnReady = document.getElementById('statBtnReady');
       const btnBlocked = document.getElementById('statBtnBlocked');
@@ -4709,8 +4920,8 @@
               <div class="text-[13px] text-slate-400 truncate mt-0.5 pl-4">${escapeHtml(cat.target || '')}</div>
             </button>
             <div class="opacity-0 group-hover:opacity-100 absolute top-2 right-8 flex items-center gap-0.5 bg-white/95 rounded-lg px-1 py-0.5 shadow-sm border border-slate-200/80 transition">
-              <button onclick="event.stopPropagation(); openCategoryModal('${cat.id}')" title="编辑名称 / 目标 / 颜色" class="text-[11.5px] text-slate-400 hover:text-indigo-600 px-1 transition">✎</button>
-              <button onclick="event.stopPropagation(); archiveCategory('${cat.id}')" title="归档此课题（不做了可回头看）" class="text-[11.5px] text-slate-400 hover:text-amber-600 px-1 transition">📦</button>
+              <button onclick="event.stopPropagation(); openCategoryModal('${cat.id}')" title="编辑名称 / 目标 / 颜色" class="text-[11.5px] text-slate-400 hover:text-indigo-600 px-1 transition">${icon('edit', 'w-3 h-3')}</button>
+              <button onclick="event.stopPropagation(); archiveCategory('${cat.id}')" title="归档此课题（不做了可回头看）" class="text-[11.5px] text-slate-400 hover:text-amber-600 px-1 transition">${icon('archive', 'w-3 h-3')}</button>
               ${appState.data.categories.length > 1 ? `<button onclick="event.stopPropagation(); openDeleteCatModal('${cat.id}')" title="删除该课题分类" class="text-[11.5px] text-slate-400 hover:text-rose-600 px-1 transition">✕</button>` : ''}
             </div>
           </div>
@@ -4739,7 +4950,7 @@
         if (archCat) {
           const archTasksCount = appState.data.tasks.filter(t => t.categoryId === archCat.id).length;
           const archDay = archCat.archivedAt ? formatFullDateDisplay(archCat.archivedAt) : '';
-          badgeEl.textContent = '📦 ' + archCat.name + '（已归档）';
+          badgeEl.innerHTML = icon('archive', 'w-3.5 h-3.5') + ' ' + escapeHtml(archCat.name) + '（已归档）';
           if (bannerEl) { bannerEl.classList.remove('hidden'); bannerEl.classList.add('flex'); }
           if (bannerTextEl) bannerTextEl.textContent = `${archCat.name} · ${archTasksCount} 条记录${archDay ? ' · 归档于 ' + archDay : ''}`;
         } else {
@@ -4750,10 +4961,10 @@
       } else {
         if (bannerEl) { bannerEl.classList.add('hidden'); bannerEl.classList.remove('flex'); }
         if (appState.selectedCategoryId === 'all') {
-          badgeEl.textContent = '📂 全部主题';
+          badgeEl.innerHTML = icon('folder', 'w-3.5 h-3.5') + ' 全部主题';
         } else {
           const c = getCategoryById(appState.selectedCategoryId);
-          badgeEl.textContent = c ? '📂 ' + c.name : '📂 全部主题';
+          badgeEl.innerHTML = icon('folder', 'w-3.5 h-3.5') + ' ' + escapeHtml(c ? c.name : '全部主题');
         }
       }
     }
@@ -5299,6 +5510,59 @@
       layers.wireLayer.innerHTML = wireHtml;
     }
 
+    function captureCanvasNodePositions() {
+      const map = new Map();
+      const nc = document.getElementById('nodesContainer');
+      if (!nc) return map;
+      nc.querySelectorAll('[data-node-id],[data-hub-id]').forEach(el => {
+        const nid = el.getAttribute('data-node-id');
+        const key = nid ? 'n' + nid : 'h' + el.getAttribute('data-hub-id');
+        map.set(key, { x: parseFloat(el.style.left) || 0, y: parseFloat(el.style.top) || 0 });
+      });
+      return map;
+    }
+    let __nodeAnimFrame = null;
+    function cancelCanvasNodeAnimation() {
+      if (__nodeAnimFrame) { cancelAnimationFrame(__nodeAnimFrame); __nodeAnimFrame = null; }
+    }
+    function animateCanvasNodesToNewPositions(prevMap) {
+      if (!prevMap || !prevMap.size) return;
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      cancelCanvasNodeAnimation();
+      const nc = document.getElementById('nodesContainer');
+      if (!nc) return;
+      const items = [];
+      nc.querySelectorAll('[data-node-id],[data-hub-id]').forEach(el => {
+        const nid = el.getAttribute('data-node-id');
+        const key = nid ? 'n' + nid : 'h' + el.getAttribute('data-hub-id');
+        const prev = prevMap.get(key);
+        if (!prev) return;
+        const tx = parseFloat(el.style.left) || 0;
+        const ty = parseFloat(el.style.top) || 0;
+        if (Math.abs(prev.x - tx) > 0.5 || Math.abs(prev.y - ty) > 0.5) items.push({ el, sx: prev.x, sy: prev.y, tx, ty });
+      });
+      if (!items.length) return;
+      const start = performance.now();
+      const dur = 210;
+      const step = (now) => {
+        const t = Math.min(1, (now - start) / dur);
+        const ease = 1 - Math.pow(1 - t, 3);
+        items.forEach(o => {
+          o.el.style.left = (o.sx + (o.tx - o.sx) * ease) + 'px';
+          o.el.style.top = (o.sy + (o.ty - o.sy) * ease) + 'px';
+        });
+        scheduleEdgesRender();
+        if (t < 1) {
+          __nodeAnimFrame = requestAnimationFrame(step);
+        } else {
+          __nodeAnimFrame = null;
+          items.forEach(o => { o.el.style.left = o.tx + 'px'; o.el.style.top = o.ty + 'px'; });
+          renderEdgesOnly(true);
+        }
+      };
+      __nodeAnimFrame = requestAnimationFrame(step);
+    }
+
     function renderGraphCanvas() {
       // 若用户正在画布上双击原地改名，跳过本次全量重绘以免销毁正在输入的框
       if (appState.inlineEditingTaskId) {
@@ -5343,7 +5607,7 @@
           const palette = COLOR_PALETTE[cat.color] || COLOR_PALETTE.indigo;
           zonesHtml += `
             <div class="absolute rounded-2xl pointer-events-none select-none"
-                 style="left: ${zx}px; top: ${zy}px; width: ${zw}px; height: ${zh}px; background: ${palette.zoneBg}; border: 1.5px dashed ${palette.zoneBorder};">
+                 style="left: ${zx}px; top: ${zy}px; width: ${zw}px; height: ${zh}px; background: ${palette.zoneBg}; border: 1px dashed ${palette.zoneBorder};">
               <span onmousedown="startDragZoneGroup(event, '${cat.id}')" title="按住拖动即可平移整个「${escapeAttr(cat.name)}」课题块" class="zone-drag-handle inline-flex items-center gap-1 px-2.5 py-0.5 text-[11px] font-semibold rounded-tl-2xl rounded-br-xl ${palette.lightBadge} hover:brightness-95 transition">
                 <span class="opacity-60">⠿</span>${escapeHtml(cat.name)}
               </span>
@@ -5399,7 +5663,7 @@
           : `<button type="button" onmousedown="event.stopPropagation()" ontouchstart="event.stopPropagation()" onclick="event.stopPropagation(); openStageQuickMenu(event, '${task.id}')" class="stage-empty-hint px-1.5 py-0.2 rounded bg-slate-100/90 hover:bg-indigo-50 text-slate-400 hover:text-indigo-600 font-medium text-[10.5px] leading-4 shrink-0 transition" title="点击快速设置阶段标签">+ 标签</button>`;
 
         const subBadgeHtml = slots.hasSubs
-          ? `<span class="px-1 py-0.2 rounded bg-slate-100 text-slate-600 text-[10px] leading-4 tabular-nums shrink-0" title="子步骤进度 ${prog.done}/${prog.total}">📋${prog.done}/${prog.total}</span>`
+          ? `<span class="px-1 py-0.2 rounded bg-slate-100 text-slate-600 text-[10px] leading-4 tabular-nums shrink-0" title="子步骤进度 ${prog.done}/${prog.total}">${icon('list-checks', 'w-3 h-3')}${prog.done}/${prog.total}</span>`
           : '';
 
         const depBadgeHtml = slots.hasDepsBar && slots.depsDone < slots.depsTotal
@@ -5409,7 +5673,7 @@
               : '');
 
         const noteBadgeHtml = slots.hasNotes
-          ? `<span class="px-1 py-0.2 rounded bg-amber-50 text-amber-700 text-[10px] leading-4 shrink-0" title="备注：${escapeAttr(task.notes)}">📝</span>`
+          ? `<span class="px-1 py-0.2 rounded bg-amber-50 text-amber-700 text-[10px] leading-4 shrink-0" title="备注：${escapeAttr(task.notes)}">${icon('file-text', 'w-3 h-3')}</span>`
           : '';
 
         const dueBadgeHtml = dateBadge.label
@@ -5417,16 +5681,18 @@
           : '';
 
         const hiddenDescCount = trimmedOverview ? countHiddenDescendantsInOverview(task.id, visibleTaskIds) : 0;
+        const hasRealMetaRow = Boolean(slots.hasStage || slots.hasSubs || depBadgeHtml || slots.hasNotes || dateBadge.isDue);
         const statusCls = task.status === 'done'
-          ? 'border-emerald-300 bg-emerald-50/35 opacity-90'
+          ? 'border-emerald-200 bg-emerald-50/40 node-status-done'
           : (task.status === 'in_progress'
-              ? 'border-indigo-500 node-in-progress'
-              : palette.border);
+              ? 'border-indigo-300 node-in-progress node-status-doing'
+              : 'border-slate-200/90 hover:border-slate-300 node-status-todo');
         const cardBorderCls = isSnapTarget
           ? 'node-snap-target z-30'
           : `${statusCls} ${isSelected ? 'node-selected z-20' : 'z-10'}`;
 
         const isInlineEditing = appState.inlineEditingTaskId === task.id;
+        const useTwoLineTitle = !isInlineEditing && !hasRealMetaRow;
         const titleContentHtml = isInlineEditing
           ? `<input id="inlineNodeTitleInput_${task.id}" type="text" value="${escapeAttr(task.title)}"
                onmousedown="event.stopPropagation()" ontouchstart="event.stopPropagation()" onclick="event.stopPropagation()"
@@ -5434,9 +5700,9 @@
                onblur="commitInlineTitleEdit('${task.id}', this.value)"
                class="w-full text-[12.5px] font-bold text-slate-900 bg-indigo-50/70 border border-indigo-400 rounded px-1.5 py-0 focus:outline-none focus:ring-1 focus:ring-indigo-500 h-5 leading-5" />`
           : `<div ondblclick="event.stopPropagation(); startInlineTitleEdit('${task.id}')"
-               class="font-bold text-[13px] truncate ${task.status === 'done' ? 'text-slate-400 font-semibold' : 'text-slate-900'}"
+               class="font-bold text-[12.5px] ${useTwoLineTitle ? 'node-title-2line' : 'truncate'} ${task.status === 'done' ? 'text-slate-400 font-semibold' : 'text-slate-800'}"
                title="${escapeAttr(task.title)}（双击标题可直接改名）">
-               ${task.status === 'in_progress' ? '<span class="text-indigo-600 mr-0.5" title="进行中">▶</span>' : ''}${escapeHtml(task.title)}
+               ${escapeHtml(task.title)}
              </div>`;
 
         nodesHtml += `
@@ -5445,7 +5711,28 @@
                ontouchstart="startTouchDragNode(event, '${task.id}')"
                onclick="handleNodeClick(event, '${task.id}')"
                style="left: ${getTaskRenderPos(task).x}px; top: ${getTaskRenderPos(task).y}px; width: ${NODE_W}px; height: ${NODE_H}px;"
-               class="node-card node-fixed-card absolute rounded-xl bg-white border-2 ${cardBorderCls} ${isMultiSelected ? 'node-multi-selected z-20' : ''} shadow-sm cursor-grab">
+               class="node-card node-fixed-card absolute rounded-xl bg-white border ${cardBorderCls} ${isMultiSelected ? 'node-multi-selected z-20' : ''} cursor-grab">
+            ${useTwoLineTitle ? `
+            <!-- 紧凑双行标题模式：无标签/备注/截止日时把空间还给长标题，保持 92px 等高 -->
+            <div class="flex items-start justify-between gap-1 flex-1 min-h-0 pt-0.5 overflow-hidden">
+              <div class="flex items-start gap-1.5 min-w-0 flex-1">
+                <input type="checkbox" ${task.status === 'done' ? 'checked' : ''}
+                  onmousedown="event.stopPropagation()" ontouchstart="event.stopPropagation()"
+                  onclick="event.stopPropagation(); toggleTaskComplete('${task.id}')"
+                  class="mt-0.5 rounded text-indigo-600 shrink-0 cursor-pointer" title="勾选完成 / 撤回" />
+                ${titleContentHtml}
+              </div>
+              <div class="flex items-center shrink-0" onmousedown="event.stopPropagation()" ontouchstart="event.stopPropagation()">
+                <button type="button" onclick="event.stopPropagation(); focusInspectorTitle('${task.id}')"
+                  class="text-[11px] px-1 py-0.5 rounded hover:bg-indigo-50 text-slate-400 hover:text-indigo-600 transition" title="展开右侧详情栏编辑">${icon('edit', 'w-3.5 h-3.5')}</button>
+                <button type="button" onclick="event.stopPropagation(); toggleRecentQuick('${task.id}')"
+                  class="text-[11px] px-1 py-0.5 rounded hover:bg-amber-50 ${task.isRecent ? 'text-amber-500 font-bold' : 'text-slate-300 hover:text-amber-500'}"
+                  title="${task.isRecent ? '已设重点星标（点此取消）' : '加星标重点'}">
+                  ${icon('star', 'w-3.5 h-3.5', task.isRecent)}
+                </button>
+              </div>
+            </div>
+            ` : `
             <!-- Row 1: Checkbox + 1-line Title + Detail & Quick Star (固定 20px) -->
             <div class="flex items-center justify-between gap-1 h-5 leading-5 shrink-0">
               <div class="flex items-center gap-1.5 min-w-0 flex-1">
@@ -5457,16 +5744,16 @@
               </div>
               <div class="flex items-center shrink-0" onmousedown="event.stopPropagation()" ontouchstart="event.stopPropagation()">
                 <button type="button" onclick="event.stopPropagation(); focusInspectorTitle('${task.id}')"
-                  class="text-[11px] px-1 py-0.5 rounded hover:bg-indigo-50 text-slate-400 hover:text-indigo-600 transition" title="展开右侧详情栏编辑">✎</button>
+                  class="text-[11px] px-1 py-0.5 rounded hover:bg-indigo-50 text-slate-400 hover:text-indigo-600 transition" title="展开右侧详情栏编辑">${icon('edit', 'w-3.5 h-3.5')}</button>
                 <button type="button" onclick="event.stopPropagation(); toggleRecentQuick('${task.id}')"
                   class="text-[11px] px-1 py-0.5 rounded hover:bg-amber-50 ${task.isRecent ? 'text-amber-500 font-bold' : 'text-slate-300 hover:text-amber-500'}"
                   title="${task.isRecent ? '已设重点星标（点此取消）' : '加星标重点'}">
-                  ${task.isRecent ? '🔥' : '☆'}
+                  ${icon('star', 'w-3.5 h-3.5', task.isRecent)}
                 </button>
               </div>
             </div>
 
-            <!-- Row 2: 统一元信息栏（固定 20px，永远存在，绝不多一行少一行） -->
+            <!-- Row 2: 元信息栏（有标签/步骤/备注/截止日时展示） -->
             <div class="flex items-center justify-between gap-1 h-5 leading-5 overflow-hidden shrink-0">
               <div class="flex items-center gap-1 min-w-0 overflow-hidden">
                 ${stagePillHtml}
@@ -5476,12 +5763,13 @@
               </div>
               ${dueBadgeHtml}
             </div>
+            `}
 
             <!-- Row 3: 平时极简状态轻提示，悬停/选中时浮现操作条（固定 26px） -->
             <div class="card-footer-wrap pt-1 border-t border-slate-100">
               <div class="card-idle-footer">
-                <span class="${task.status === 'done' ? 'text-emerald-600/80' : (task.status === 'in_progress' ? 'text-indigo-600 font-medium' : 'text-slate-400')}">${task.status === 'done' ? '✓ 已完成' : (task.status === 'in_progress' ? '▶ 进行中' : '⏳ 待办')}</span>
-                <span class="text-slate-400 tabular-nums">${nextChildren.length ? `${nextChildren.length} 项后续` : ''}</span>
+                <span class="${task.status === 'done' ? 'text-emerald-600/80' : (task.status === 'in_progress' ? 'text-indigo-600 font-medium' : 'text-slate-400')}">${task.status === 'done' ? '已完成' : (task.status === 'in_progress' ? '进行中' : '待办')}</span>
+                <span class="text-slate-400 tabular-nums">${nextChildren.length ? `${nextChildren.length} 项后续` : (useTwoLineTitle && dateBadge.label ? escapeHtml(dateBadge.label) : '')}</span>
               </div>
               <div onmousedown="event.stopPropagation()" ontouchstart="event.stopPropagation()" onclick="event.stopPropagation()"
                    class="card-action-row flex items-center justify-between gap-1 text-[11px] leading-5 cursor-default whitespace-nowrap">
@@ -5575,10 +5863,10 @@
       const childrenDone = children.filter(c => c.status === 'done').length;
 
       const stateChip = isDone
-        ? `<button type="button" onclick="event.stopPropagation(); cycleTaskStatus('${task.id}')" class="text-[10.5px] px-1.5 py-0.2 rounded bg-emerald-100 text-emerald-700 font-semibold shrink-0" title="点击切换状态">✓ 已完成</button>`
+        ? `<button type="button" onclick="event.stopPropagation(); cycleTaskStatus('${task.id}')" class="text-[10.5px] px-1.5 py-0.2 rounded bg-emerald-100 text-emerald-700 font-semibold shrink-0" title="点击切换状态">已完成</button>`
         : (isDoing
-            ? `<button type="button" onclick="event.stopPropagation(); cycleTaskStatus('${task.id}')" class="text-[10.5px] px-1.5 py-0.2 rounded bg-indigo-600 text-white font-semibold shrink-0" title="点击切换状态">▶ 进行中</button>`
-            : `<button type="button" onclick="event.stopPropagation(); cycleTaskStatus('${task.id}')" class="text-[10.5px] px-1.5 py-0.2 rounded bg-slate-100 text-slate-600 hover:bg-slate-200 font-medium shrink-0" title="点击切换状态">⏳ 待办</button>`);
+            ? `<button type="button" onclick="event.stopPropagation(); cycleTaskStatus('${task.id}')" class="text-[10.5px] px-1.5 py-0.2 rounded bg-indigo-600 text-white font-semibold shrink-0" title="点击切换状态">进行中</button>`
+            : `<button type="button" onclick="event.stopPropagation(); cycleTaskStatus('${task.id}')" class="text-[10.5px] px-1.5 py-0.2 rounded bg-slate-100 text-slate-600 hover:bg-slate-200 font-medium shrink-0" title="点击切换状态">待办</button>`);
 
       let statusPill = '';
       if (!isDone && children.length > 0 && childrenDone < children.length) {
@@ -5600,12 +5888,12 @@
                 onclick="event.stopPropagation(); toggleTaskComplete('${task.id}')"
                 class="rounded text-indigo-600 focus:ring-indigo-500 cursor-pointer shrink-0" />
               <span class="text-[12.5px] font-semibold truncate ${isDone ? 'text-slate-400' : 'text-slate-800'}">
-                ${task.isRecent && !isDone ? '<span class="text-amber-500 mr-0.5">🔥</span>' : ''}${escapeHtml(task.title)}
+                ${task.isRecent && !isDone ? '<span class="text-amber-500 mr-0.5">' + icon('star', 'w-3 h-3', true) + '</span>' : ''}${escapeHtml(task.title)}
               </span>
             </div>
             <button type="button" onclick="event.stopPropagation(); toggleRecentQuick('${task.id}')"
               class="text-[11px] px-1 rounded hover:bg-amber-50 shrink-0 ${task.isRecent ? 'text-amber-500 font-bold' : 'text-slate-300 hover:text-amber-500'}" title="${task.isRecent ? '已设重点星标（点此取消）' : '加星标重点'}">
-              ${task.isRecent ? '🔥' : '☆'}
+              ${icon('star', 'w-3.5 h-3.5', task.isRecent)}
             </button>
           </div>
           <div class="flex items-center justify-between gap-1 h-4 leading-4 overflow-hidden">
@@ -5685,9 +5973,9 @@
         if (mode !== 'all') {
           const singleSpec = {
             recent: { title: '🔥 重点攻坚', sub: '星标 / 今明急件', badge: 'bg-amber-100 text-amber-800', hdr: 'bg-amber-50/50', items: q1, empty: '暂无星标或今明急件' },
-            doing: { title: '▶ 进行中', sub: '含重点与常规进行中任务', badge: 'bg-indigo-100 text-indigo-800', hdr: 'bg-indigo-50/50', items: baseList.filter(t => t.status === 'in_progress').sort(sortByUrgency), empty: '当前没有进行中的任务' },
-            todo: { title: '⏳ 待办', sub: '含重点与常规待办任务', badge: 'bg-amber-100 text-amber-800', hdr: 'bg-amber-50/50', items: baseList.filter(t => t.status === 'todo').sort(sortByUrgency), empty: '当前没有待办任务' },
-            done: { title: '✅ 已完成', sub: '阶段成果记录', badge: 'bg-emerald-100 text-emerald-800', hdr: 'bg-emerald-50/50', items: q4, empty: '暂无已完成记录' }
+            doing: { title: icon('play', 'w-3 h-3') + ' 进行中', sub: '含重点与常规进行中任务', badge: 'bg-indigo-100 text-indigo-800', hdr: 'bg-indigo-50/50', items: baseList.filter(t => t.status === 'in_progress').sort(sortByUrgency), empty: '当前没有进行中的任务' },
+            todo: { title: icon('list-checks', 'w-3 h-3') + ' 待办', sub: '含重点与常规待办任务', badge: 'bg-amber-100 text-amber-800', hdr: 'bg-amber-50/50', items: baseList.filter(t => t.status === 'todo').sort(sortByUrgency), empty: '当前没有待办任务' },
+            done: { title: icon('check', 'w-3 h-3') + ' 已完成', sub: '阶段成果记录', badge: 'bg-emerald-100 text-emerald-800', hdr: 'bg-emerald-50/50', items: q4, empty: '暂无已完成记录' }
           }[mode];
           if (singleSpec) {
             container.innerHTML = memoStripHtml + `
@@ -5709,10 +5997,10 @@
         const matrixClass = isFullBoard ? 'quadrant-matrix-full' : 'quadrant-matrix';
         container.innerHTML = memoStripHtml + `
           <div class="${matrixClass}">
-            ${renderQuadrantBox('🔥 重点攻坚', '星标 / 今明急件', 'bg-amber-100 text-amber-800', 'bg-amber-50/50', q1, '暂无星标或今明急件')}
-            ${renderQuadrantBox('▶ 正在推进', '已开工 · 持续推进', 'bg-indigo-100 text-indigo-800', 'bg-indigo-50/50', q2, '暂无进行中的任务')}
-            ${renderQuadrantBox('⏳ 常规待办', '随时可启动', 'bg-slate-200 text-slate-700', 'bg-slate-50', q3, '暂无常规待办任务')}
-            ${renderQuadrantBox('✅ 已完成', '阶段成果记录', 'bg-emerald-100 text-emerald-800', 'bg-emerald-50/50', q4, '暂无已完成记录')}
+            ${renderQuadrantBox(icon('star', 'w-3 h-3', true) + ' 重点攻坚', '星标 / 今明急件', 'bg-amber-100 text-amber-800', 'bg-amber-50/50', q1, '暂无星标或今明急件')}
+            ${renderQuadrantBox(icon('play', 'w-3 h-3') + ' 正在推进', '已开工 · 持续推进', 'bg-indigo-100 text-indigo-800', 'bg-indigo-50/50', q2, '暂无进行中的任务')}
+            ${renderQuadrantBox(icon('list-checks', 'w-3 h-3') + ' 常规待办', '随时可启动', 'bg-slate-200 text-slate-700', 'bg-slate-50', q3, '暂无常规待办任务')}
+            ${renderQuadrantBox(icon('check', 'w-3 h-3') + ' 已完成', '阶段成果记录', 'bg-emerald-100 text-emerald-800', 'bg-emerald-50/50', q4, '暂无已完成记录')}
           </div>
         `;
         if (prevScrollTop > 0) container.scrollTop = prevScrollTop;
@@ -5879,7 +6167,7 @@
           <div>
             <div class="flex items-center justify-between mb-1.5">
               <span class="text-[12px] font-bold text-amber-800 bg-amber-100/90 px-2 py-0.5 rounded-full">
-                🔥 重点攻坚 (${groupFocus.length})
+                ${icon('star', 'w-3 h-3', true)} 重点攻坚 (${groupFocus.length})
               </span>
               <span class="text-[11px] text-slate-400">星标 / 今明急件</span>
             </div>
@@ -5895,7 +6183,7 @@
           <div>
             <div class="flex items-center justify-between mb-1.5">
               <span class="text-[12px] font-bold text-indigo-800 bg-indigo-100/90 px-2 py-0.5 rounded-full">
-                ▶ 正在推进 (${groupDoing.length})
+                ${icon('play', 'w-3 h-3')} 正在推进 (${groupDoing.length})
               </span>
               <span class="text-[11px] text-slate-400">已开工任务</span>
             </div>
@@ -5911,7 +6199,7 @@
           <div>
             <div class="flex items-center justify-between mb-1.5">
               <span class="text-[12px] font-bold text-slate-700 bg-slate-200/90 px-2 py-0.5 rounded-full">
-                ⏳ 常规待办 (${groupTodo.length})
+                ${icon('list-checks', 'w-3 h-3')} 常规待办 (${groupTodo.length})
               </span>
               <span class="text-[11px] text-slate-400">随时可启动</span>
             </div>
@@ -5927,7 +6215,7 @@
           <div>
             <div class="flex items-center justify-between mb-1.5">
               <span class="text-[12px] font-bold text-emerald-800 bg-emerald-100/90 px-2 py-0.5 rounded-full">
-                ✅ 已完成 (${groupDone.length})
+                ${icon('check', 'w-3 h-3')} 已完成 (${groupDone.length})
               </span>
             </div>
             <div class="space-y-1.5 opacity-75">
@@ -5955,10 +6243,10 @@
       const isDone = task.status === 'done';
 
       const listStateChip = isDone
-        ? `<button type="button" onclick="event.stopPropagation(); cycleTaskStatus('${task.id}')" class="text-[11px] px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 font-semibold shrink-0" title="点击切换状态">✓ 已完成</button>`
+        ? `<button type="button" onclick="event.stopPropagation(); cycleTaskStatus('${task.id}')" class="text-[11px] px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 font-semibold shrink-0" title="点击切换状态">已完成</button>`
         : (task.status === 'in_progress'
-            ? `<button type="button" onclick="event.stopPropagation(); cycleTaskStatus('${task.id}')" class="text-[11px] px-1.5 py-0.5 rounded bg-indigo-600 text-white font-semibold shrink-0" title="点击切换状态">▶ 进行中</button>`
-            : `<button type="button" onclick="event.stopPropagation(); cycleTaskStatus('${task.id}')" class="text-[11px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 hover:bg-slate-200 font-medium shrink-0" title="点击切换状态">⏳ 待办</button>`);
+            ? `<button type="button" onclick="event.stopPropagation(); cycleTaskStatus('${task.id}')" class="text-[11px] px-1.5 py-0.5 rounded bg-indigo-600 text-white font-semibold shrink-0" title="点击切换状态">进行中</button>`
+            : `<button type="button" onclick="event.stopPropagation(); cycleTaskStatus('${task.id}')" class="text-[11px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 hover:bg-slate-200 font-medium shrink-0" title="点击切换状态">待办</button>`);
 
       // 紧凑单行元信息：状态 / 分类 / 标签 / 后置子项进度 / 极简日期
       const metaChips = `
@@ -6003,7 +6291,7 @@
             <div class="flex-1 min-w-0">
               <div class="flex items-center gap-1">
                 <span class="text-[13px] font-semibold truncate ${isDone ? 'text-slate-400' : 'text-slate-800'}" title="${escapeAttr(task.title)}">
-                  ${task.isRecent && !isDone ? '<span class="text-amber-500">🔥</span>' : ''}${escapeHtml(task.title)}
+                  ${task.isRecent && !isDone ? '<span class="text-amber-500 mr-0.5">' + icon('star', 'w-3 h-3', true) + '</span>' : ''}${escapeHtml(task.title)}
                 </span>
               </div>
 
@@ -6112,25 +6400,26 @@
             <div class="grid grid-cols-3 gap-1.5 bg-slate-200/70 p-1 rounded-xl">
               <button type="button" onclick="setQuickMode('${task.id}', 'todo')" class="py-1.5 rounded-lg text-[13px] font-semibold transition ${
                 isTodo ? 'bg-white text-slate-800 shadow-sm' : 'text-slate-600 hover:text-slate-900'
-              }">⏳ 待办</button>
+              }">待办</button>
               <button type="button" onclick="setQuickMode('${task.id}', 'doing')" class="py-1.5 rounded-lg text-[13px] font-semibold transition ${
                 isDoing ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900'
-              }">▶ 进行中</button>
+              }">进行中</button>
               <button type="button" onclick="setQuickMode('${task.id}', 'done')" class="py-1.5 rounded-lg text-[13px] font-semibold transition ${
                 isDone ? 'bg-emerald-600 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900'
-              }">✓ 已完成</button>
+              }">已完成</button>
             </div>
             <button type="button" onclick="toggleRecentQuick('${task.id}')" class="w-full py-1.5 rounded-xl text-[13px] font-semibold border transition ${
               starred
                 ? 'bg-amber-500 text-white border-amber-500 shadow-sm'
                 : 'bg-white text-amber-700 border-amber-200 hover:bg-amber-50'
-            }">🔥 ${starred ? '已星标重点（点此取消）' : '加星标重点'}</button>
+            }">${icon('star', 'w-3.5 h-3.5', starred)} ${starred ? '已星标重点（点此取消）' : '加星标重点'}</button>
+            <button type="button" onclick="bindPomodoroTask('${task.id}')" class="w-full mt-1.5 py-1.5 rounded-xl text-[13px] font-semibold border bg-white text-indigo-700 border-indigo-200 hover:bg-indigo-50 transition">${icon('timer', 'w-3.5 h-3.5')} 专注此任务（番茄钟）</button>
           </div>
 
           <!-- 具体要做什么：Subtasks Checklist -->
           <div class="p-3.5 rounded-2xl bg-white border border-slate-200/90 shadow-sm">
             <div class="flex items-center justify-between mb-2.5">
-              <label class="text-[13px] font-bold text-slate-800">📋 具体要做什么 (${prog.done}/${prog.total})</label>
+              <label class="text-[13px] font-bold text-slate-800">${icon('list-checks', 'w-3 h-3')} 具体要做什么 (${prog.done}/${prog.total})</label>
               <span class="text-[13px] font-semibold text-indigo-600">${prog.pct}%</span>
             </div>
 
@@ -6220,6 +6509,13 @@
       `;
     }
 
+    function updateUndoButtons() {
+      const u = document.getElementById('undoGlobalBtn');
+      const r = document.getElementById('redoGlobalBtn');
+      if (u) { u.disabled = __undoStack.length === 0; u.style.opacity = u.disabled ? '0.35' : '1'; }
+      if (r) { r.disabled = __redoStack.length === 0; r.style.opacity = r.disabled ? '0.35' : '1'; }
+    }
+
     function renderAll() {
       hideCardPeek();
       renderStatsAndSidebar();
@@ -6232,6 +6528,7 @@
       if (appState.currentView === 'countdown') renderCountdownView();
       if (appState.currentView === 'pomodoro') renderPomodoroView();
       if (appState.currentView === 'memo') renderMemoView();
+      updateUndoButtons();
     }
 
     // 看板切换按钮的高亮状态
@@ -6578,6 +6875,7 @@
       __undoStack.push(entry);
       if (__undoStack.length > UNDO_LIMIT) __undoStack.shift();
       __redoStack.length = 0;
+      updateUndoButtons();
     }
 
     function applyUndoPatches(patches) {
@@ -6846,7 +7144,7 @@
           const cardEl = document.querySelector(`[data-node-id="${taskId}"]`);
           const titleBox = cardEl ? cardEl.querySelector('[ondblclick*="startInlineTitleEdit"]') : null;
           if (titleBox && appState.inlineEditingTaskId !== taskId) {
-            titleBox.innerHTML = `${task.status === 'in_progress' ? '<span class="text-indigo-600 mr-0.5" title="进行中">▶</span>' : ''}${escapeHtml(task.title)}`;
+            titleBox.innerHTML = escapeHtml(task.title);
             titleBox.title = `${task.title}（双击可原地改名）`;
           } else if (!appState.inlineEditingTaskId) {
             renderGraphCanvas();
@@ -6951,6 +7249,7 @@
     }
 
     function beginDragSession(clientX, clientY, el, taskId, hubId) {
+      cancelCanvasNodeAnimation();
       if (appState.interactionMode !== 'idle') resetInteractions();
       appState.interactionMode = taskId ? 'drag-node' : (hubId ? 'drag-hub' : 'idle');
       appState.draggingNodeId = taskId || null;
@@ -7011,6 +7310,7 @@
 
     function startDragNode(e, taskId) {
       if (e.button !== 0) return;
+      if (__spacePanHeld) { startPanCanvas(e, true); return; }
       if (isInteractiveChildControl(e.target)) return;
       if (!getTaskById(taskId)) return;
       e.preventDefault();
@@ -7020,6 +7320,7 @@
 
     function startDragHub(e, catId) {
       if (e.button !== 0) return;
+      if (__spacePanHeld) { startPanCanvas(e, true); return; }
       if (isInteractiveChildControl(e.target)) return;
       if (!getCategoryById(catId)) return;
       e.preventDefault();
@@ -7051,6 +7352,7 @@
       if (!cat) return;
       e.preventDefault();
       e.stopPropagation();
+      cancelCanvasNodeAnimation();
       if (appState.interactionMode !== 'idle') resetInteractions();
       appState.interactionMode = 'drag-zone';
       appState.draggingZoneCatId = catId;
@@ -7074,10 +7376,10 @@
       };
     }
 
-    function startPanCanvas(e) {
+    function startPanCanvas(e, force) {
       if (e.button !== 0 && e.button !== 1) return;
       if (appState.draggingNodeId || appState.draggingHubId || appState.draggingZoneCatId) return;
-      if (e.target && e.target.closest && e.target.closest('[data-node-id], [data-hub-id], .zone-drag-handle, button, input, select, textarea, label')) return;
+      if (!force && e.target && e.target.closest && e.target.closest('[data-node-id], [data-hub-id], .zone-drag-handle, button, input, select, textarea, label')) return;
 
       const vp = document.getElementById('canvasViewport');
       if (!vp) return;
@@ -7638,7 +7940,7 @@
           const visible = !el.classList.contains('hidden');
           const stack = appState.modalStack;
           const idx = stack.indexOf(id);
-          if (visible && idx === -1) stack.push(id);
+          if (visible && idx === -1) { stack.push(id); el.classList.add('modal-anim'); setTimeout(() => el.classList.remove('modal-anim'), 240); }
           if (!visible && idx !== -1) stack.splice(idx, 1);
         });
       };
@@ -7671,6 +7973,8 @@
     // 弹窗都写在 <script> 之前的静态 HTML 里，脚本执行到此处 DOM 已就绪，直接初始化（不依赖 onload 时序）
     try { initModalStackObserver(); } catch (e) {}
 
+    let __spacePanHeld = false;
+
     // Keyboard shortcuts (Ctrl+Enter 新建记录, Esc 关闭弹窗；Tab 交还浏览器)
     window.addEventListener('keydown', (e) => {
       // IME 组合态按键（中文输入法取消候选词的 Esc / keyCode 229）不触发任何全局快捷键
@@ -7684,6 +7988,61 @@
       if ((e.ctrlKey || e.metaKey) && ((e.shiftKey && (e.key === 'z' || e.key === 'Z')) || e.key === 'y' || e.key === 'Y')) {
         if (!inEditable) { e.preventDefault(); doRedo(); }
         return;
+      }
+      const __modalOpen = (appState.modalStack || []).length > 0;
+      if ((e.ctrlKey || e.metaKey) && (e.key === 'k' || e.key === 'K')) {
+        if (!__modalOpen) {
+          e.preventDefault();
+          if (appState.currentView !== 'graph' && appState.currentView !== 'split') setAppView('split');
+          const si = document.getElementById('searchNodeInput');
+          if (si) { si.focus(); si.select(); }
+        }
+        return;
+      }
+      if ((e.ctrlKey || e.metaKey) && (e.key === 'd' || e.key === 'D')) {
+        if (!inEditable && !__modalOpen && appState.selectedTaskId) { e.preventDefault(); duplicateTask(appState.selectedTaskId); }
+        return;
+      }
+      if (!inEditable && !__modalOpen && e.code === 'Space') {
+        if (appState.currentView === 'graph' || appState.currentView === 'split') {
+          e.preventDefault();
+          __spacePanHeld = true;
+          document.body.classList.add('space-pan');
+        }
+        return;
+      }
+      if (!inEditable && !__modalOpen && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        if (e.key === 'Delete' && appState.selectedTaskId) {
+          e.preventDefault();
+          deleteTask(appState.selectedTaskId);
+          return;
+        }
+        if ((e.key === 'f' || e.key === 'F') && (appState.currentView === 'graph' || appState.currentView === 'split')) {
+          e.preventDefault();
+          fitCanvasToScreen();
+          return;
+        }
+        if (e.key === '1' || e.key === '2' || e.key === '3') {
+          e.preventDefault();
+          setAppView(e.key === '1' ? 'split' : (e.key === '2' ? 'graph' : 'recent'));
+          return;
+        }
+        if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].indexOf(e.key) !== -1 && appState.selectedTaskId && (appState.currentView === 'graph' || appState.currentView === 'split')) {
+          const t = getTaskById(appState.selectedTaskId);
+          if (t) {
+            e.preventDefault();
+            const stepN = e.shiftKey ? 16 : 2;
+            const ox = t.x, oy = t.y;
+            if (e.key === 'ArrowUp') t.y -= stepN;
+            else if (e.key === 'ArrowDown') t.y += stepN;
+            else if (e.key === 'ArrowLeft') t.x -= stepN;
+            else t.x += stepN;
+            recordUndo({ label: '微调卡片位置', before: [{ type: 'pos', items: [{ id: t.id, x: ox, y: oy }] }], after: [{ type: 'pos', items: [{ id: t.id, x: t.x, y: t.y }] }] });
+            saveState();
+            renderGraphCanvas();
+          }
+          return;
+        }
       }
       if (e.key === 'Escape') {
         if (appState.wiringFromTaskId || appState.wiringFromHubCatId) {
@@ -7715,6 +8074,11 @@
       // Tab 交还给浏览器：以前被劫持成「衍生下一步」，导致键盘无法切换焦点/读屏失序。
       // 需要衍生下一步时用详情面板的按钮或右键菜单。
     });
+
+    window.addEventListener('keyup', (e) => {
+      if (e.code === 'Space') { __spacePanHeld = false; document.body.classList.remove('space-pan'); }
+    });
+    window.addEventListener('blur', () => { __spacePanHeld = false; document.body.classList.remove('space-pan'); });
 
     // 以「光标所在的画布点」为锚缩放（F25）：光标下的节点保持不动，
     // 而不是绕视口中心缩放、把正在看的东西甩出去。不传坐标时退回视口中心。
@@ -8149,6 +8513,22 @@
     }
 
     // Category Modal + Standard Research Template Generator
+    function setCategoryModalColor(colorKey) {
+      const key = COLOR_PALETTE[colorKey] ? colorKey : 'indigo';
+      const inp = document.getElementById('inputCatColor');
+      if (inp) inp.value = key;
+      const grid = document.getElementById('catColorSwatchGrid');
+      if (!grid) return;
+      grid.innerHTML = Object.keys(COLOR_PALETTE).map(k => {
+        const p = COLOR_PALETTE[k];
+        const active = k === key;
+        return `<button type="button" onclick="setCategoryModalColor('${k}')" class="color-swatch-pill ${active ? 'is-active' : ''}">
+          <span class="color-swatch-dot" style="background:${p.stroke};"></span>
+          <span class="truncate">${p.label || k}</span>
+        </button>`;
+      }).join('');
+    }
+
     function openCategoryModal(catId) {
       const cat = catId ? getCategoryById(catId) : null;
       // F17 之后「找不到」是真的找不到：别把「编辑某个已消失的分类」悄悄变成新建
@@ -8159,7 +8539,7 @@
       appState.editingCatId = cat ? cat.id : null;
       document.getElementById('inputCatName').value = cat ? cat.name : '';
       document.getElementById('inputCatTarget').value = cat ? (cat.target || '') : '';
-      document.getElementById('inputCatColor').value = cat ? cat.color : 'indigo';
+      setCategoryModalColor(cat ? cat.color : 'indigo');
       const h = document.querySelector('#categoryModal h3');
       if (h) h.textContent = cat ? '编辑课题' : '新建课题分类';
       const m = document.getElementById('categoryModal');
@@ -9612,27 +9992,28 @@
       const enabled = isGitHubSyncEnabled();
 
       if (btn) {
+        const baseCls = 'header-act-btn px-2.5 py-1.5 rounded-xl border text-[12.5px] flex items-center gap-1 transition whitespace-nowrap ';
         if (appState.ghSyncing) {
-          btn.className = 'px-3 py-1.5 rounded-xl bg-indigo-600 border border-indigo-500 text-white text-[12.5px] font-medium flex items-center gap-1.5 transition';
-          btn.innerHTML = '<span>☁️ 同步中…</span>';
+          btn.className = baseCls + 'bg-indigo-600 border-indigo-500 text-white font-medium';
+          btn.innerHTML = '<span>' + icon('refresh', 'w-3.5 h-3.5 ico-spin') + ' 同步中…</span>';
         } else if (enabled && appState.ghLastError) {
-          btn.className = 'px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 border border-rose-500 text-white text-[12.5px] font-medium flex items-center gap-1.5 transition';
-          btn.innerHTML = '<span>⚠️ 同步失败</span>';
+          btn.className = baseCls + 'bg-rose-600 hover:bg-rose-500 border-rose-500 text-white font-medium';
+          btn.innerHTML = '<span>' + icon('alert') + ' 同步失败</span>';
         } else if (enabled && appState.ghDirty) {
-          btn.className = 'px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 border border-amber-400 text-white text-[12.5px] font-semibold flex items-center gap-1.5 transition';
-          btn.innerHTML = '<span>☁️ 待同步</span>';
+          btn.className = baseCls + 'bg-amber-500 hover:bg-amber-400 border-amber-400 text-white font-semibold';
+          btn.innerHTML = '<span>' + icon('cloud') + ' 待同步</span>';
         } else if (enabled) {
-          btn.className = 'px-3 py-1.5 rounded-xl bg-emerald-600/90 hover:bg-emerald-500 border border-emerald-500 text-white text-[12.5px] font-medium flex items-center gap-1.5 transition';
-          btn.innerHTML = '<span>☁️ 已同步</span>';
+          btn.className = baseCls + 'bg-emerald-600/90 hover:bg-emerald-500 border-emerald-500 text-white font-medium';
+          btn.innerHTML = '<span>' + icon('cloud') + ' 已同步</span>';
         } else if (appState.dataDir && appState.dataDirNeedGrant) {
-          btn.className = 'px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 border border-amber-400 text-white text-[12.5px] font-semibold flex items-center gap-1.5 transition';
-          btn.innerHTML = '<span>🔓 恢复授权</span>';
+          btn.className = baseCls + 'bg-amber-500 hover:bg-amber-400 border-amber-400 text-white font-semibold';
+          btn.innerHTML = '<span>' + icon('unlock') + ' 恢复授权</span>';
         } else if (appState.dataDir) {
-          btn.className = 'px-3 py-1.5 rounded-xl bg-emerald-600/90 hover:bg-emerald-500 border border-emerald-500 text-white text-[12.5px] font-medium flex items-center gap-1.5 transition';
-          btn.innerHTML = '<span>💾 本地已存</span>';
+          btn.className = baseCls + 'bg-emerald-600/90 hover:bg-emerald-500 border-emerald-500 text-white font-medium';
+          btn.innerHTML = '<span>' + icon('save') + ' 本地已存</span>';
         } else {
-          btn.className = 'px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 hover:text-white text-[12.5px] font-medium flex items-center gap-1.5 transition';
-          btn.innerHTML = '<span>☁️ 同步设置</span>';
+          btn.className = baseCls + 'bg-slate-800 hover:bg-slate-700 border-slate-700 text-slate-300 hover:text-white font-medium';
+          btn.innerHTML = '<span>' + icon('cloud') + ' 同步设置</span>';
         }
       }
 
@@ -10529,6 +10910,8 @@
       endTimestamp: 0
     };
 
+    try { pomoState.writeBack = localStorage.getItem('lly_pomo_writeback') !== '0'; } catch (e) { pomoState.writeBack = true; }
+
     function loadPomodoroTodayStats() {
       const today = getOffsetISODate(0);
       try {
@@ -10772,12 +11155,14 @@
           document.title = '✅ 专注结束 · LLY 科研脉络';
           playPomodoroChime();
           const isBreak = pomoState.phaseLabel.includes('休');
+          let pomoLogged = false;
           if (!isBreak) {
             recordPomodoroCompletion(pomoState.durationSec / 60);
+            pomoLogged = appendPomodoroLogToBoundTask();
           }
           renderPomodoroView();
           openPomoAlertModal(isBreak);
-          showToast(isBreak ? '⏰ 休息结束，准备开始下一轮科研！' : '🎉 恭喜完成一个番茄钟！起来活动一下吧');
+          showToast(isBreak ? '⏰ 休息结束，准备开始下一轮科研！' : (pomoLogged ? '🎉 番茄钟完成，专注记录已写入绑定卡片备注' : '🎉 恭喜完成一个番茄钟！起来活动一下吧'));
           return;
         }
         pomoState.remainingSec = left;
@@ -10796,7 +11181,62 @@
       renderPomodoroView();
     }
 
+    function getPomoBoundTask() {
+      return pomoState.boundTaskId ? getTaskById(pomoState.boundTaskId) : null;
+    }
+    function bindPomodoroTask(taskId) {
+      const t = getTaskById(taskId);
+      if (!t) return;
+      pomoState.boundTaskId = taskId;
+      pomoState.note = t.title;
+      const inp = document.getElementById('pomoFocusNote');
+      if (inp) inp.value = t.title;
+      setAppView('pomodoro');
+      renderPomodoroView();
+      showToast('已绑定「' + t.title.slice(0, 14) + '」，开始专注吧');
+    }
+    function unbindPomodoroTask() {
+      pomoState.boundTaskId = null;
+      renderPomodoroView();
+    }
+    function togglePomoWriteBack(v) {
+      pomoState.writeBack = !!v;
+      try { localStorage.setItem('lly_pomo_writeback', v ? '1' : '0'); } catch (e) {}
+    }
+    function renderPomoBoundTaskUI() {
+      const wrap = document.getElementById('pomoBoundTaskWrap');
+      const bt = getPomoBoundTask();
+      if (!bt && pomoState.boundTaskId) pomoState.boundTaskId = null;
+      if (wrap) {
+        if (bt) {
+          wrap.classList.remove('hidden');
+          wrap.classList.add('flex');
+          const titleEl = document.getElementById('pomoBoundTaskTitle');
+          if (titleEl) { titleEl.textContent = bt.title; titleEl.title = bt.title; }
+        } else {
+          wrap.classList.add('hidden');
+          wrap.classList.remove('flex');
+        }
+      }
+      const wb = document.getElementById('pomoWriteBackChk');
+      if (wb) wb.checked = pomoState.writeBack !== false;
+    }
+    function appendPomodoroLogToBoundTask() {
+      const t = getPomoBoundTask();
+      if (!t || pomoState.writeBack === false) return false;
+      const mins = Math.max(1, Math.round(pomoState.durationSec / 60));
+      const now = new Date();
+      const pad2 = n => String(n).padStart(2, '0');
+      const ts = now.getFullYear() + '-' + pad2(now.getMonth() + 1) + '-' + pad2(now.getDate()) + ' ' + pad2(now.getHours()) + ':' + pad2(now.getMinutes());
+      const extra = pomoState.note && pomoState.note !== t.title ? '：' + pomoState.note : '';
+      t.notes = (t.notes ? t.notes.replace(/\s+$/, '') + '\n' : '') + '[番茄 ' + ts + '] 专注 ' + mins + ' 分钟' + extra;
+      saveState();
+      renderAll();
+      return true;
+    }
+
     function renderPomodoroView() {
+      renderPomoBoundTaskUI();
       const timeEl = document.getElementById('pomoTimeDisplay');
       const phaseEl = document.getElementById('pomoPhaseLabel');
       const subEl = document.getElementById('pomoStatusSubtext');
@@ -10819,16 +11259,16 @@
         ringEl.setAttribute('stroke', pomoState.phaseLabel.includes('休') ? '#10b981' : '#4f46e5');
       }
       if (btnEl) {
-        btnEl.textContent = pomoState.running ? '⏸ 暂停' : (pomoState.remainingSec < pomoState.durationSec && pomoState.remainingSec > 0 ? '▶ 继续专注' : '▶ 开始专注');
+        btnEl.innerHTML = pomoState.running ? icon('pause') + ' 暂停' : icon('play') + (pomoState.remainingSec < pomoState.durationSec && pomoState.remainingSec > 0 ? ' 继续专注' : ' 开始专注');
       }
-      if (muteEl) muteEl.textContent = pomoState.muted ? '🔇' : '🔊';
+      if (muteEl) muteEl.innerHTML = icon(pomoState.muted ? 'volume-x' : 'volume');
 
       const stats = loadPomodoroTodayStats();
       if (cntEl) cntEl.textContent = String(stats.count);
       if (minEl) minEl.textContent = stats.minutes + ' 分钟';
 
-      if (navBtn) navBtn.textContent = pomoState.running ? `🍅 ${formatted}` : '🍅 番茄钟';
-      if (mNavBtn) mNavBtn.textContent = pomoState.running ? `🍅 ${formatted}` : '🍅 番茄钟';
+      if (navBtn) navBtn.innerHTML = icon('timer') + (pomoState.running ? ` ${formatted}` : ' 番茄钟');
+      if (mNavBtn) mNavBtn.innerHTML = icon('timer') + (pomoState.running ? ` ${formatted}` : ' 番茄钟');
 
       const mins = Math.round(pomoState.durationSec / 60);
       [25, 45, 5, 15].forEach(p => {
@@ -10856,7 +11296,7 @@
       const list = ensureCountdowns();
       const existing = cdId ? list.find(c => c.id === cdId) : null;
       editingCountdownId = existing ? existing.id : null;
-      document.getElementById('countdownModalTitle').textContent = existing ? '📅 编辑倒计日' : '📅 新增重要倒计日';
+      document.getElementById('countdownModalTitle').innerHTML = icon('calendar', 'w-4 h-4') + (existing ? ' 编辑倒计日' : ' 新增重要倒计日');
       document.getElementById('inputCdTitle').value = existing ? existing.title : '';
       document.getElementById('inputCdDate').value = existing ? existing.date : getOffsetISODate(14);
       document.getElementById('inputCdColor').value = existing ? existing.color : 'rose';
@@ -11201,18 +11641,14 @@
       if (e.key === 'Escape' && appState.ctxMenuOpen) hideContextMenu();
     });
     window.addEventListener('blur', hideContextMenu);
+    function syncMobileLayoutClass() {
+      const isMob = window.innerWidth < 768;
+      document.body.classList.toggle('is-mobile-layout', isMob);
+    }
     window.addEventListener('resize', () => {
+      syncMobileLayoutClass();
       hideContextMenu();
       invalidateVpRectCache();
-      if (window.innerWidth < 768 && (appState.currentView === 'graph' || appState.currentView === 'split')) {
-        const prevView = appState.currentView;
-        setAppView('recent');
-        appState._narrowPrevView = prevView;
-        return;
-      }
-      if (window.innerWidth >= 768 && appState._narrowPrevView && appState.currentView === 'recent') {
-        setAppView(appState._narrowPrevView);
-      }
       if (appState.boardMode === 'quadrant' || appState.boardMode === 'grid') renderRecentTasksList();
     });
 
@@ -11224,8 +11660,11 @@
       emerald: { accent: '#059669', soft: '#ecfdf5', border: '#a7f3d0', text: '#065f46' },
       amber: { accent: '#d97706', soft: '#fffbeb', border: '#fde68a', text: '#92400e' },
       rose: { accent: '#e11d48', soft: '#fff1f2', border: '#fecdd3', text: '#9f1239' },
+      blue: { accent: '#2563eb', soft: '#eff6ff', border: '#bfdbfe', text: '#1e40af' },
       sky: { accent: '#0284c7', soft: '#f0f9ff', border: '#bae6fd', text: '#075985' },
-      cyan: { accent: '#0891b2', soft: '#ecfeff', border: '#a5f3fc', text: '#155e75' },
+      cyan: { accent: '#0284c7', soft: '#f0f9ff', border: '#bae6fd', text: '#075985' },
+      teal: { accent: '#0d9488', soft: '#f0fdfa', border: '#99f6e4', text: '#115e59' },
+      orange: { accent: '#ea580c', soft: '#fff7ed', border: '#fed7aa', text: '#9a3412' },
       violet: { accent: '#7c3aed', soft: '#f5f3ff', border: '#ddd6fe', text: '#5b21b6' },
       slate: { accent: '#475569', soft: '#f8fafc', border: '#cbd5e1', text: '#334155' }
     };
@@ -12060,6 +12499,7 @@
       await startWorkspaceLockWatch();
       await loadState();
       if (window.innerWidth < 768) {
+        document.body.classList.add('is-mobile-layout');
         appState.currentView = 'recent';
         appState.boardMode = 'list';
       }
