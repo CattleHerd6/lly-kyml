@@ -1085,6 +1085,7 @@
     .mini-cal-dots { display: flex; align-items: center; justify-content: center; gap: 2px; height: 5px; margin-top: 1px; }
     .mini-cal-dot { width: 4px; height: 4px; border-radius: 9999px; }
     .flex-nowrap { flex-wrap: nowrap; }
+    #syncNowBtn { min-width: 108px; justify-content: center; }
     .overflow-x-auto { overflow-x: auto; }
     .font-normal { font-weight: 400; }
     .max-w-sm { max-width: 24rem; }
@@ -1591,7 +1592,7 @@
     <div class="text-[11px] font-semibold text-slate-400 mb-1.5">快速设置阶段标签</div>
     <div class="flex items-center gap-1 mb-2">
       <input id="stageQuickInput" type="text" placeholder="输入自定义标签回车..."
-        onkeydown="if(event.key==='Enter' && !event.isComposing && event.keyCode!==229){event.preventDefault(); confirmStageQuickInput();} else if(event.key==='Escape'){hideStageQuickMenu();}"
+        onkeydown="if(event.key==='Enter' && !event.isComposing && event.keyCode!==229){event.preventDefault(); event.stopPropagation(); confirmStageQuickInput();} else if(event.key==='Escape'){event.preventDefault(); event.stopPropagation(); hideStageQuickMenu();}"
         class="flex-1 min-w-0 border border-slate-200 rounded-lg px-2 py-1 text-[12px] focus:outline-none focus:ring-2 focus:ring-indigo-500" />
       <button type="button" onclick="confirmStageQuickInput()" class="px-2 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[11.5px] font-medium shrink-0">确定</button>
     </div>
@@ -1910,7 +1911,7 @@
       </div>
       <div class="p-5 space-y-3.5 text-[13px]">
         <textarea id="inputMemoText" rows="5" placeholder="写下一段临时想法、试剂提醒或组会记录…（Ctrl + Enter 保存）"
-          onkeydown="if((event.ctrlKey || event.metaKey) && event.key==='Enter' && !event.isComposing && event.keyCode!==229){event.preventDefault(); submitMemoModal();}"
+          onkeydown="if((event.ctrlKey || event.metaKey) && event.key==='Enter' && !event.isComposing && event.keyCode!==229){event.preventDefault(); event.stopPropagation(); submitMemoModal();}"
           class="w-full text-[13.5px] bg-amber-50/40 focus:bg-white border border-amber-200/80 rounded-xl px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-amber-400 resize-none transition"></textarea>
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-2 text-[12px] text-slate-500">
@@ -2634,7 +2635,7 @@
 
       appState.ghEditSeq = (appState.ghEditSeq || 0) + 1;
 
-      // 文件夹写入（15秒防抖）与缓存结果完全解耦
+      // 文件夹写入（3.5秒防抖）与缓存结果完全解耦
       if (appState.dataDir) {
         scheduleDirWrite();
       } else {
@@ -3275,7 +3276,9 @@
         if (snapTarget) {
           appState.wiringSnapTaskId = snapTarget.id;
           appState.wiringGhostPoint = null;
-          const smart = computeSmartEdgePath(cat.hubX, cat.hubY, HUB_W, HUB_H, snapTarget.x, snapTarget.y, NODE_W, getNodeHeight(snapTarget));
+          const hubRp = getHubRenderPos(cat);
+          const snapRp = getTaskRenderPos(snapTarget);
+          const smart = computeSmartEdgePath(hubRp.x, hubRp.y, HUB_W, HUB_H, snapRp.x, snapRp.y, NODE_W, getNodeHeight(snapTarget));
           appState.wiringTempPathD = smart.d;
         } else {
           appState.wiringSnapTaskId = null;
@@ -3414,6 +3417,10 @@
       copy.title = t.title + '（副本）';
       copy.status = 'todo';
       copy.isRecent = false;
+      copy.subtasks = (copy.subtasks || []).map(s => ({ ...s, done: false }));
+      delete copy._savedStatusBeforeDone;
+      delete copy._savedSubtasksDone;
+      delete copy._originalDepsBeforeRelay;
       copy.x = t.x + 40;
       copy.y = t.y + 40;
       copy.createdAt = new Date().toISOString();
@@ -4563,6 +4570,7 @@
     }
 
     function setAppView(view) {
+      appState._narrowPrevView = null;
       if (typeof resetInteractions === 'function' && appState.interactionMode !== 'idle') resetInteractions();
       appState.currentView = view;
       const graphSec = document.getElementById('graphSection');
@@ -5238,8 +5246,9 @@
         } else if (isSnapped) {
           const snapTask = getTaskById(appState.wiringSnapTaskId);
           if (snapTask) {
-            const sx = snapTask.x;
-            const sy = snapTask.y - 12;
+            const snapRp2 = getTaskRenderPos(snapTask);
+            const sx = snapRp2.x;
+            const sy = snapRp2.y - 12;
             const snapLabel = isFromHub && hubCat
               ? `🔗 松手设为「${escapeHtml(hubCat.name.slice(0, 7))}」首层`
               : `🔗 松手连接到「${escapeHtml(snapTask.title.slice(0, 8))}」`;
@@ -5259,8 +5268,9 @@
         const gx = appState.pendingNewTaskPoint.x;
         const gy = appState.pendingNewTaskPoint.y;
         if (pTask) {
-          const x1 = pTask.x + NODE_W;
-          const y1 = pTask.y + PORT_OFFSET_Y;
+          const pRp = getTaskRenderPos(pTask);
+          const x1 = pRp.x + NODE_W;
+          const y1 = pRp.y + PORT_OFFSET_Y;
           const x2 = gx;
           const y2 = gy + PORT_OFFSET_Y;
           const dx = Math.max(48, Math.abs(x2 - x1) * 0.45);
@@ -5269,8 +5279,9 @@
         } else if (catSelect && catSelect.value) {
           const hCat = getCategoryById(catSelect.value);
           if (hCat) {
-            const x1 = hCat.hubX + HUB_W;
-            const y1 = hCat.hubY + 38;
+            const hRp = getHubRenderPos(hCat);
+            const x1 = hRp.x + HUB_W;
+            const y1 = hRp.y + 38;
             const x2 = gx;
             const y2 = gy + PORT_OFFSET_Y;
             const dx = Math.max(48, Math.abs(x2 - x1) * 0.45);
@@ -5419,7 +5430,7 @@
         const titleContentHtml = isInlineEditing
           ? `<input id="inlineNodeTitleInput_${task.id}" type="text" value="${escapeAttr(task.title)}"
                onmousedown="event.stopPropagation()" ontouchstart="event.stopPropagation()" onclick="event.stopPropagation()"
-               onkeydown="if(event.key==='Enter' && !event.isComposing && event.keyCode!==229){event.preventDefault(); commitInlineTitleEdit('${task.id}', this.value);} else if(event.key==='Escape'){event.preventDefault(); cancelInlineTitleEdit();}"
+               onkeydown="if(event.key==='Enter' && !event.isComposing && event.keyCode!==229){event.preventDefault(); event.stopPropagation(); commitInlineTitleEdit('${task.id}', this.value);} else if(event.key==='Escape'){event.preventDefault(); event.stopPropagation(); cancelInlineTitleEdit();}"
                onblur="commitInlineTitleEdit('${task.id}', this.value)"
                class="w-full text-[12.5px] font-bold text-slate-900 bg-indigo-50/70 border border-indigo-400 rounded px-1.5 py-0 focus:outline-none focus:ring-1 focus:ring-indigo-500 h-5 leading-5" />`
           : `<div ondblclick="event.stopPropagation(); startInlineTitleEdit('${task.id}')"
@@ -5942,7 +5953,6 @@
       const depsPct = deps.length > 0 ? Math.round((depsDone / deps.length) * 100) : 0;
       const childrenDone = children.filter(c => c.status === 'done').length;
       const isDone = task.status === 'done';
-      const pendingSubs = (task.subtasks || []).filter(s => !s.done).length;
 
       const listStateChip = isDone
         ? `<button type="button" onclick="event.stopPropagation(); cycleTaskStatus('${task.id}')" class="text-[11px] px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 font-semibold shrink-0" title="点击切换状态">✓ 已完成</button>`
@@ -6009,7 +6019,7 @@
                       <span class="${st.done ? 'text-slate-400' : ''} truncate">${escapeHtml(st.text)}</span>
                     </label>
                   `).join('')}
-                  ${pendingSubs > 0 ? `<span class="text-[10.5px] text-slate-400">+${pendingSubs} 项待办</span>` : ''}
+                  ${task.subtasks.length > 4 ? `<span class="text-[10.5px] text-slate-400" title="其余子步骤在右侧详情栏查看">+${task.subtasks.length - 4} 项</span>` : ''}
                 </div>
               ` : ''}
             </div>
@@ -6452,14 +6462,15 @@
       const vpW = vp.clientWidth || 800;
       const vpH = vp.clientHeight || 600;
       const z = appState.zoom || 1;
-      const nodeLeft = (appState.panOffsetX || 0) + task.x * z;
-      const nodeTop = (appState.panOffsetY || 0) + task.y * z;
+      const rp = getTaskRenderPos(task);
+      const nodeLeft = (appState.panOffsetX || 0) + rp.x * z;
+      const nodeTop = (appState.panOffsetY || 0) + rp.y * z;
       const nodeRight = nodeLeft + NODE_W * z;
       const nodeBottom = nodeTop + getNodeHeight(task) * z;
       const pad = 40;
       if (nodeLeft < pad || nodeTop < pad || nodeRight > vpW - pad || nodeBottom > vpH - pad) {
-        const cx = task.x + NODE_W / 2;
-        const cy = task.y + getNodeHeight(task) / 2;
+        const cx = rp.x + NODE_W / 2;
+        const cy = rp.y + getNodeHeight(task) / 2;
         appState.panOffsetX = Math.round(vpW / 2 - cx * z);
         appState.panOffsetY = Math.round(vpH / 2 - cy * z);
         applyStageTransform();
@@ -6779,14 +6790,19 @@
       renderAll();
     }
 
+    let _subtaskTextTimer = null;
     function updateSubtaskTextLive(taskId, subtaskId, newText) {
       const task = getTaskById(taskId);
       if (!task) return;
       const st = (task.subtasks || []).find(s => s.id === subtaskId);
       if (!st) return;
       st.text = newText;
-      saveState();
-      renderRecentTasksList();
+      clearTimeout(_subtaskTextTimer);
+      _subtaskTextTimer = setTimeout(() => {
+        _subtaskTextTimer = null;
+        saveState();
+        renderRecentTasksList();
+      }, 280);
     }
 
     function addSubtask(taskId) {
@@ -7692,6 +7708,7 @@
         }
       } else if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
         // Ctrl+Enter：任何时候都能新建记录（包括在输入框里）
+        if (e.defaultPrevented) return;
         e.preventDefault();
         openNewTaskModal(null);
       }
@@ -9532,7 +9549,7 @@
     }
 
     // =========================================================================
-    // GitHub 私有仓库双向同步引擎（6秒防抖合并推送 + 立即同步 + SHA 冲突保护）
+    // GitHub 私有仓库双向同步引擎（5秒防抖合并推送 + 立即同步 + SHA 冲突保护）
     // =========================================================================
     const GH_SYNC_KEY = 'lly_github_sync_cfg_v1';
     const GH_DEBOUNCE_MS = 5000;
@@ -9600,19 +9617,19 @@
           btn.innerHTML = '<span>☁️ 同步中…</span>';
         } else if (enabled && appState.ghLastError) {
           btn.className = 'px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 border border-rose-500 text-white text-[12.5px] font-medium flex items-center gap-1.5 transition';
-          btn.innerHTML = '<span>⚠️ 同步失败 · 重试</span>';
+          btn.innerHTML = '<span>⚠️ 同步失败</span>';
         } else if (enabled && appState.ghDirty) {
           btn.className = 'px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 border border-amber-400 text-white text-[12.5px] font-semibold flex items-center gap-1.5 transition';
-          btn.innerHTML = '<span>☁️ 待同步 · 立即同步</span>';
+          btn.innerHTML = '<span>☁️ 待同步</span>';
         } else if (enabled) {
           btn.className = 'px-3 py-1.5 rounded-xl bg-emerald-600/90 hover:bg-emerald-500 border border-emerald-500 text-white text-[12.5px] font-medium flex items-center gap-1.5 transition';
           btn.innerHTML = '<span>☁️ 已同步</span>';
         } else if (appState.dataDir && appState.dataDirNeedGrant) {
           btn.className = 'px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 border border-amber-400 text-white text-[12.5px] font-semibold flex items-center gap-1.5 transition';
-          btn.innerHTML = '<span>🔓 恢复本地授权</span>';
+          btn.innerHTML = '<span>🔓 恢复授权</span>';
         } else if (appState.dataDir) {
           btn.className = 'px-3 py-1.5 rounded-xl bg-emerald-600/90 hover:bg-emerald-500 border border-emerald-500 text-white text-[12.5px] font-medium flex items-center gap-1.5 transition';
-          btn.innerHTML = '<span>💾 本地已同步</span>';
+          btn.innerHTML = '<span>💾 本地已存</span>';
         } else {
           btn.className = 'px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 hover:text-white text-[12.5px] font-medium flex items-center gap-1.5 transition';
           btn.innerHTML = '<span>☁️ 同步设置</span>';
@@ -11102,6 +11119,11 @@
     }
 
     function flushPendingEditsBeforeLeave() {
+      if (_subtaskTextTimer) {
+        clearTimeout(_subtaskTextTimer);
+        _subtaskTextTimer = null;
+        saveState();
+      }
       if (_liveFieldTimer) {
         clearTimeout(_liveFieldTimer);
         _liveFieldTimer = null;
@@ -11135,7 +11157,7 @@
     window.addEventListener('focus', checkCloudUpdateOnReturn);
     window.addEventListener('pagehide', flushPendingEditsBeforeLeave);
     window.addEventListener('beforeunload', (e) => {
-      const hasPending = Boolean(_liveFieldTimer || (appState.dataDir && dirWriteTimer) || (isGitHubSyncEnabled() && appState.ghDirty));
+      const hasPending = Boolean(_liveFieldTimer || _subtaskTextTimer || (appState.dataDir && dirWriteTimer) || (isGitHubSyncEnabled() && appState.ghDirty));
       flushPendingEditsBeforeLeave();
       if (hasPending) {
         e.preventDefault();
@@ -11151,7 +11173,8 @@
       if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
       // 便签墙 / 倒计日 / 番茄钟等纯内容页：交还浏览器原生右键，
       // 不再弹导图操作菜单（那里出现「新增科研工作」纯属误伤，也无法复制便签文字）
-      if (t && t.closest && t.closest('#recentSection, #memoSection, #countdownSection, #pomodoroSection')) return;
+      if (t && t.closest && t.closest('#memoSection, #countdownSection, #pomodoroSection')) return;
+      if (t && t.closest && t.closest('#recentSection') && !t.closest('[data-board-task-id]')) return;
       e.preventDefault();
       hideContextMenu();
       const menu = buildContextMenu(e.clientX, e.clientY, t);
@@ -11182,8 +11205,13 @@
       hideContextMenu();
       invalidateVpRectCache();
       if (window.innerWidth < 768 && (appState.currentView === 'graph' || appState.currentView === 'split')) {
+        const prevView = appState.currentView;
         setAppView('recent');
+        appState._narrowPrevView = prevView;
         return;
+      }
+      if (window.innerWidth >= 768 && appState._narrowPrevView && appState.currentView === 'recent') {
+        setAppView(appState._narrowPrevView);
       }
       if (appState.boardMode === 'quadrant' || appState.boardMode === 'grid') renderRecentTasksList();
     });
@@ -11197,6 +11225,7 @@
       amber: { accent: '#d97706', soft: '#fffbeb', border: '#fde68a', text: '#92400e' },
       rose: { accent: '#e11d48', soft: '#fff1f2', border: '#fecdd3', text: '#9f1239' },
       sky: { accent: '#0284c7', soft: '#f0f9ff', border: '#bae6fd', text: '#075985' },
+      cyan: { accent: '#0891b2', soft: '#ecfeff', border: '#a5f3fc', text: '#155e75' },
       violet: { accent: '#7c3aed', soft: '#f5f3ff', border: '#ddd6fe', text: '#5b21b6' },
       slate: { accent: '#475569', soft: '#f8fafc', border: '#cbd5e1', text: '#334155' }
     };
@@ -11505,7 +11534,7 @@
       const CARD_W = W - PAD_X * 2;
       const INNER_W = CARD_W - 44;
 
-      // 先用离屏 ctx 精确测量高度，保证无论多少条记录都不会截断
+      // 先用离屏 ctx 精确测量高度；画布高度上限 16000px，极端超长记录超出后仍会截断
       const measureCanvas = document.createElement('canvas');
       const mctx = measureCanvas.getContext('2d');
 
