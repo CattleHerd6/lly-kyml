@@ -1137,10 +1137,10 @@
       word-break: break-word;
     }
 
-    /* 画布左下角半透明毛玻璃控制胶囊（撤销/缩放/铺满/起点） */
+    /* 画布右下角半透明毛玻璃控制胶囊（撤销/缩放/铺满/起点） */
     .canvas-float-dock {
       position: absolute;
-      left: 14px;
+      right: 14px;
       bottom: 14px;
       z-index: 30;
       display: flex;
@@ -1235,6 +1235,63 @@
     .text-\[36px\] { font-size: 36px; }
 
 
+
+    .bottom-16 { bottom: 4rem; }
+    /* 自定义画布背景图层（位于画布节点下方，不影响缩放平移性能） */
+    #canvasCustomBgLayer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-position: center;
+      background-repeat: no-repeat;
+      transition: opacity 0.2s ease, filter 0.2s ease;
+    }
+    /* 5 套原创无版权风险配色皮肤（仅调色与氛围，保持卡片高对比度清晰可读） */
+    body.theme-sakura #appHeader, body.theme-sakura .mobile-only { background-color: #4a1d34 !important; border-color: #6b2949 !important; }
+    body.theme-sakura .canvas-grid { background-color: #fdf2f6; background-image: radial-gradient(#f2bfd2 1.25px, transparent 1.25px); }
+    body.theme-sakura .btn-primary { background: linear-gradient(135deg, #ec4899 0%, #db2777 100%) !important; }
+    body.theme-sakura .node-in-progress { background-color: #fff1f5 !important; border-color: #ec4899 !important; }
+    body.theme-sakura .node-selected { box-shadow: 0 0 0 2.5px #db2777, 0 12px 26px -6px rgba(219, 39, 119, 0.28) !important; }
+
+    body.theme-bear #appHeader, body.theme-bear .mobile-only { background-color: #3f2b1d !important; border-color: #5c402c !important; }
+    body.theme-bear .canvas-grid { background-color: #f7f2ea; background-image: radial-gradient(#d8c7b2 1.25px, transparent 1.25px); }
+    body.theme-bear .btn-primary { background: linear-gradient(135deg, #d97706 0%, #b45309 100%) !important; }
+    body.theme-bear .node-in-progress { background-color: #fffbeb !important; border-color: #d97706 !important; }
+    body.theme-bear .node-selected { box-shadow: 0 0 0 2.5px #b45309, 0 12px 26px -6px rgba(180, 83, 9, 0.26) !important; }
+
+    body.theme-mecha #appHeader, body.theme-mecha .mobile-only { background-color: #0b1324 !important; border-color: #1e3a5f !important; }
+    body.theme-mecha .canvas-grid { background-color: #dde5f0; background-image: radial-gradient(#94a9c4 1.3px, transparent 1.3px); }
+    body.theme-mecha .btn-primary { background: linear-gradient(135deg, #0284c7 0%, #1d4ed8 100%) !important; }
+    body.theme-mecha .node-in-progress { background-color: #eff6ff !important; border-color: #2563eb !important; }
+    body.theme-mecha .node-selected { box-shadow: 0 0 0 2.5px #2563eb, 0 12px 26px -6px rgba(37, 99, 235, 0.30) !important; }
+
+    body.theme-sunset #appHeader, body.theme-sunset .mobile-only { background-color: #1c1917 !important; border-color: #44403c !important; }
+    body.theme-sunset .canvas-grid { background-color: #f6efe9; background-image: radial-gradient(#d9b89c 1.25px, transparent 1.25px); }
+    body.theme-sunset .btn-primary { background: linear-gradient(135deg, #f97316 0%, #ea580c 100%) !important; }
+    body.theme-sunset .node-in-progress { background-color: #fff7ed !important; border-color: #ea580c !important; }
+    body.theme-sunset .node-selected { box-shadow: 0 0 0 2.5px #ea580c, 0 12px 26px -6px rgba(234, 88, 12, 0.30) !important; }
+
+    .skin-card-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+    @media (max-width: 640px) { .skin-card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .skin-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 6px;
+      border-radius: 12px;
+      border: 1.5px solid #e2e8f0;
+      background: #ffffff;
+      font-size: 12px;
+      font-weight: 500;
+      color: #475569;
+      transition: all 0.14s ease;
+    }
+    .skin-card:hover { border-color: #cbd5e1; background: #f8fafc; }
+    .skin-card.is-active { border-color: #4f46e5; background: #eef2ff; color: #312e81; font-weight: 600; box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.16); }
+    .skin-preview { width: 100%; height: 28px; border-radius: 8px; border: 1px solid rgba(15, 23, 42, 0.08); overflow: hidden; display: flex; flex-direction: column; }
+
   </style>
 </head>
 <body class="bg-slate-100 text-slate-800 h-screen flex flex-col overflow-hidden">
@@ -1279,6 +1336,9 @@
 
     <!-- Right Actions -->
     <div class="flex items-center gap-1.5 shrink-0 whitespace-nowrap">
+      <button id="appearanceBtn" onclick="openAppearanceModal()" class="header-act-btn px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 hover:text-white text-[12.5px] font-medium flex items-center gap-1 transition whitespace-nowrap" title="外观主题与自定义画布背景图">
+        <span><svg class="w-3.5 h-3.5" style="display:inline-block;vertical-align:-0.14em;flex-shrink:0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg> 外观</span>
+      </button>
       <button id="exportRecordBtn" onclick="openExportRecordModal()" class="header-act-btn px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 hover:text-white text-[12.5px] font-medium flex items-center gap-1 transition whitespace-nowrap" title="导出科研记录（梳理版文字 / 汇报长图 / 白板脉络图）">
         <span><svg class="w-3.5 h-3.5" style="display:inline-block;vertical-align:-0.14em;flex-shrink:0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/></svg> 导出</span>
       </button>
@@ -1310,7 +1370,7 @@
       <div class="p-3.5 border-b border-slate-100">
         <div class="flex items-center justify-between mb-2.5">
           <span class="text-[13px] font-semibold text-slate-400 uppercase tracking-wider">LLY 科研状态总览</span>
-          <span id="schemaBadge" class="text-[12px] text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded font-medium">纯本地防崩</span>
+          <span id="schemaBadge" class="text-[12px] text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded font-medium">纯本地</span>
         </div>
         <div class="grid grid-cols-3 gap-2 text-center">
           <button id="statBtnReady" onclick="toggleStatFilter('doing')" class="bg-indigo-50/70 hover:bg-indigo-50 border border-indigo-200/60 rounded-xl p-2 transition text-center" title="点击筛选『进行中』，再次点击恢复全部">
@@ -1374,20 +1434,15 @@
               <button type="button" onclick="autoLayoutNodes(true)" class="btn-soft pl-3 pr-2 py-1.5 rounded-l-xl text-slate-700 text-[13px] font-medium border-r-0" title="就近对齐同行同列卡片并轻解重叠，保留你的四向自由摆位（可撤销）">
                 就近对齐
               </button>
-              <button type="button" onclick="toggleLayoutMenu(event)" class="btn-soft px-1.5 py-1.5 rounded-r-xl text-slate-500 hover:text-indigo-700 text-[12px] font-bold" title="更多整理方式：课题块紧凑拼合 / 经典向右树状重排">▾</button>
-              <div id="layoutModeMenu" class="hidden absolute right-0 top-full mt-1.5 w-56 py-1.5 rounded-xl bg-white border border-slate-200 shadow-xl z-50 text-[12.5px] text-slate-700">
+              <button type="button" onclick="toggleLayoutMenu(event)" class="btn-soft px-1.5 py-1.5 rounded-r-xl text-slate-500 hover:text-indigo-700 text-[12px] font-bold" title="更多整理方式：课题块紧凑拼合">▾</button>
+              <div id="layoutModeMenu" class="hidden absolute right-0 top-full mt-1.5 w-52 py-1.5 rounded-xl bg-white border border-slate-200 shadow-xl z-50 text-[12.5px] text-slate-700">
                 <button type="button" onclick="hideLayoutMenu(); autoLayoutNodes(true)" class="ctx-item">
                   <span class="ctx-icon"><svg class="w-3.5 h-3.5" style="display:inline-block;vertical-align:-0.14em;flex-shrink:0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg></span>
-                  <span class="flex-1"><span class="font-semibold block">就近对齐整理</span><span class="text-[11px] text-slate-400">保留四向摆位，微调对齐防重叠</span></span>
+                  <span class="flex-1"><span class="font-semibold block">就近对齐整理</span><span class="text-[11px] text-slate-400">保留自由摆位，微调对齐防重叠</span></span>
                 </button>
                 <button type="button" onclick="hideLayoutMenu(); packCategoryBlocksTightly(true)" class="ctx-item">
                   <span class="ctx-icon"><svg class="w-3.5 h-3.5" style="display:inline-block;vertical-align:-0.14em;flex-shrink:0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h4v8a3 3 0 0 0 6 0V3h4v8a7 7 0 0 1-14 0V3Z"/><path d="M5 8h4"/><path d="M15 8h4"/></svg></span>
-                  <span class="flex-1"><span class="font-semibold block">课题块紧凑拼合</span><span class="text-[11px] text-slate-400">锁住内部四向摆位，拉近各课题</span></span>
-                </button>
-                <div class="ctx-sep"></div>
-                <button type="button" onclick="hideLayoutMenu(); autoLayoutTreeClassic(true)" class="ctx-item">
-                  <span class="ctx-icon"><svg class="w-3.5 h-3.5" style="display:inline-block;vertical-align:-0.14em;flex-shrink:0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="16" y="16" width="6" height="6" rx="1"/><path d="M12 8v4"/><path d="M5 16v-2a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v2"/></svg></span>
-                  <span class="flex-1"><span class="font-semibold block">向右树状重排</span><span class="text-[11px] text-slate-400">经典从左到右层级脉络排版</span></span>
+                  <span class="flex-1"><span class="font-semibold block">课题块紧凑拼合</span><span class="text-[11px] text-slate-400">锁住内部摆位，拉近各课题间距</span></span>
                 </button>
               </div>
             </div>
@@ -1414,7 +1469,8 @@
 
         <!-- Interactive Mind-Map Viewport -->
         <div id="canvasViewport" ondragstart="return false;" onclick="handleCanvasBlankClick(event)" ondblclick="handleCanvasDblClick(event)" onmousedown="startPanCanvas(event)" ontouchstart="startTouchPanCanvas(event)" class="flex-1 canvas-grid overflow-hidden relative">
-          <div id="canvasStage" class="relative origin-top-left" style="width: 1600px; height: 1000px;">
+          <div id="canvasCustomBgLayer" class="hidden"></div>
+          <div id="canvasStage" class="relative origin-top-left" style="width: 1600px; height: 1000px; z-index: 1;">
             <div id="zonesContainer" class="absolute inset-0 pointer-events-none" style="z-index: 1;"></div>
             <svg id="edgesSvg" style="overflow: visible; z-index: 5;" class="absolute inset-0 w-full h-full pointer-events-none" xmlns="http://www.w3.org/2000/svg"></svg>
             <div id="nodesContainer" class="absolute inset-0" style="z-index: 10;"></div>
@@ -1450,7 +1506,7 @@
           </div>
           <div class="flex items-center gap-1.5">
             <div class="desktop-only flex items-center bg-slate-100 p-0.5 rounded-lg border border-slate-200/80">
-              <button id="boardModeQuadrant" onclick="setBoardMode('quadrant')" title="四象限矩阵视图（严格等高对齐）" class="px-2 py-0.5 rounded-md text-[12px] font-medium transition">⊞ 四象限</button>
+              <button id="boardModeQuadrant" onclick="setBoardMode('quadrant')" title="四象限视图" class="px-2 py-0.5 rounded-md text-[12px] font-medium transition">⊞ 四象限</button>
               <button id="boardModeList" onclick="setBoardMode('list')" title="单列分组列表视图" class="px-2 py-0.5 rounded-md text-[12px] font-medium transition">☰ 列表</button>
             </div>
             <select id="recentFilterSelect" onchange="handleRecentFilterChange(this.value)" class="text-[13px] bg-slate-100 border border-slate-200 rounded-lg px-2 py-1 text-slate-700 font-medium focus:outline-none">
@@ -1472,7 +1528,7 @@
 
         <div class="px-3 pt-2.5 pb-1 bg-white/70 border-b border-slate-200/60">
           <div class="flex items-center gap-1.5">
-            <input id="quickMemoInput" type="text" autocomplete="off" placeholder="📝 随手记一条临时便签（暖黄置顶，不混入待办），回车即存..."
+            <input id="quickMemoInput" type="text" autocomplete="off" placeholder="随手记一条便签，回车即存..."
               onkeydown="if(event.key==='Enter' && !event.isComposing && event.keyCode!==229){event.preventDefault(); submitQuickMemo();}"
               class="flex-1 text-[12.5px] bg-amber-50/80 focus:bg-white border border-amber-200/90 rounded-xl px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-amber-400 transition" />
             <button type="button" onclick="submitQuickMemo()" class="px-2.5 py-1.5 rounded-xl text-[12px] font-semibold bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300/80 shrink-0 transition">记一笔</button>
@@ -1631,7 +1687,7 @@
           </div>
           <div>
             <label class="block font-semibold text-slate-700 mb-1">标签</label>
-            <input id="inputTaskStage" type="text" autocomplete="off" spellcheck="false" value="" placeholder="选填，如：文献调研 / 实验 / 数据分析（自由输入，不弹提示）"
+            <input id="inputTaskStage" type="text" autocomplete="off" spellcheck="false" value="" placeholder="选填，如：文献调研 / 实验 / 数据分析"
               class="w-full border border-slate-300 rounded-xl px-2.5 py-2 text-[13px] bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
           </div>
         </div>
@@ -1714,7 +1770,7 @@
     <button onclick="document.getElementById('readOnlyBanner').classList.add('hidden')" class="px-1.5 font-bold text-slate-300">✕</button>
   </div>
 
-  <div id="toastBox" class="fixed bottom-4 right-4 bg-slate-900 text-white px-4 py-2.5 rounded-xl shadow-lg text-[13px] font-medium transition-all duration-200 opacity-0 pointer-events-none z-50">
+  <div id="toastBox" class="fixed bottom-16 right-4 bg-slate-900 text-white px-4 py-2.5 rounded-xl shadow-lg text-[13px] font-medium transition-all duration-200 opacity-0 pointer-events-none z-50">
     操作成功
   </div>
 
@@ -1785,7 +1841,7 @@
       <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
         <div>
           <h3 class="font-bold text-slate-800 text-[15px]">⚙ 数据与同步中心</h3>
-          <p class="text-[12px] text-slate-400 mt-0.5">本地文件夹与 GitHub 均在停手 15 秒后自动打包保存（云端同步后自动留存近 7 天每日备份）</p>
+          <p class="text-[12px] text-slate-400 mt-0.5">本地文件夹约 3.5 秒、GitHub 约 5 秒自动打包保存，并留存近 15 天每日备份</p>
         </div>
         <button onclick="closeGitHubSyncModal()" class="w-7 h-7 rounded-lg hover:bg-slate-100 text-slate-400 hover:text-slate-600 text-[13px] font-bold">✕</button>
       </div>
@@ -1972,6 +2028,64 @@
     </div>
   </div>
 
+  <!-- ===== 🎨 外观皮肤与自定义背景弹窗（纯本地存储，零版权风险） ===== -->
+  <div id="appearanceModal" class="fixed inset-0 bg-slate-900/45 hidden items-center justify-center z-50 p-4" onclick="if(event.target===this) closeAppearanceModal()">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-lg overflow-hidden flex flex-col max-h-[86vh]">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
+        <div>
+          <h3 class="font-bold text-slate-800 text-[15px]">外观主题与自定义背景</h3>
+          <p class="text-[12px] text-slate-400 mt-0.5">切换原创配色皮肤，或上传本地图片作为画布背景（仅保存在本机浏览器，不同步到云端）</p>
+        </div>
+        <button type="button" onclick="closeAppearanceModal()" class="w-7 h-7 rounded-lg hover:bg-slate-100 text-slate-400 hover:text-slate-600 text-[13px] font-bold">✕</button>
+      </div>
+      <div class="p-5 space-y-4 overflow-y-auto flex-1 text-[13px]">
+        <!-- 5 套原创皮肤 -->
+        <div>
+          <label class="block font-semibold text-slate-700 mb-2">配色皮肤</label>
+          <div id="skinCardGrid" class="skin-card-grid"></div>
+        </div>
+
+        <!-- 本地自定义画布背景图 -->
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <div class="font-semibold text-slate-800 text-[13px]">自定义画布背景图</div>
+              <div id="customBgStatusText" class="text-[11.5px] text-slate-400 mt-0.5">未设置背景图（支持 JPG / PNG / WebP）</div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" onclick="triggerCustomBgUpload()" class="btn-primary px-3 py-1.5 rounded-lg text-[12px] font-semibold text-white">选择图片</button>
+              <button type="button" id="clearCustomBgBtn" onclick="clearCustomBgImage()" class="hidden btn-soft px-2.5 py-1.5 rounded-lg text-[12px] text-rose-600 font-medium">清除</button>
+            </div>
+          </div>
+
+          <div class="space-y-2.5 pt-2 border-t border-slate-200/70">
+            <div class="flex items-center justify-between gap-3">
+              <span class="text-[12px] text-slate-600 shrink-0">背景不透明度</span>
+              <input id="bgOpacityRange" type="range" min="5" max="100" value="35" oninput="updateCustomBgSetting('opacity', Number(this.value))" class="flex-1 accent-indigo-600" />
+              <span id="bgOpacityVal" class="text-[12px] font-mono text-slate-600 w-11 text-right tabular-nums">35%</span>
+            </div>
+            <div class="flex items-center justify-between gap-3">
+              <span class="text-[12px] text-slate-600 shrink-0">背景柔和模糊</span>
+              <input id="bgBlurRange" type="range" min="0" max="12" value="0" oninput="updateCustomBgSetting('blur', Number(this.value))" class="flex-1 accent-indigo-600" />
+              <span id="bgBlurVal" class="text-[12px] font-mono text-slate-600 w-11 text-right tabular-nums">0px</span>
+            </div>
+            <div class="flex items-center justify-between gap-3">
+              <span class="text-[12px] text-slate-600 shrink-0">图片填充方式</span>
+              <select id="bgSizeSelect" onchange="updateCustomBgSetting('size', this.value)" class="border border-slate-300 rounded-lg px-2.5 py-1 text-[12px] bg-white text-slate-700">
+                <option value="cover">铺满画布（推荐）</option>
+                <option value="contain">完整居中显示</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between shrink-0">
+        <button type="button" onclick="resetAppearanceDefaults()" class="text-[12.5px] text-slate-500 hover:text-slate-800 font-medium">恢复默认外观</button>
+        <button type="button" onclick="closeAppearanceModal()" class="btn-primary px-4 py-1.5 rounded-xl text-white text-[13px] font-semibold">完成</button>
+      </div>
+    </div>
+  </div>
+
   <!-- ===== 📤 导出记录弹窗（A 梳理文字 / B 汇报长图 / C 白板脉络图，纯离线） ===== -->
   <div id="exportRecordModal" class="fixed inset-0 bg-slate-900/45 hidden items-center justify-center z-50 p-4" onclick="if(event.target===this) closeExportRecordModal()">
     <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-2xl overflow-hidden flex flex-col" style="max-height: 90vh;">
@@ -2089,60 +2203,57 @@
       </div>
       <div class="p-5 overflow-y-auto flex-1 space-y-4 text-[13px] text-slate-700 leading-relaxed">
         <div class="p-3.5 rounded-xl bg-indigo-50/70 border border-indigo-200/70 space-y-1.5">
-          <div class="font-bold text-indigo-900 text-[13.5px]">🧭 1. 四向白板与脉络导图</div>
+          <div class="font-bold text-indigo-900 text-[13.5px]">1. 四向白板与脉络导图</div>
           <ul class="space-y-1 text-[12.5px] text-slate-700 pl-4" style="list-style: disc;">
-            <li><strong>四向拉线与新建</strong>：鼠标移到深色主题卡片或任务卡片时，<strong>上 / 下 / 左 / 右</strong>四边会浮现圆点；按住任意圆点拖向另一卡片即可连线，拖到空白处松手可直接在落点新建卡片，连线自动走最近的对向边。</li>
-            <li><strong>批量拖动与整组平移</strong>：按住 <strong>Shift + 拖框</strong>（或 Shift 点选）可框选多张卡片批量移动；在「全部主题总览」里，按住某个课题虚线框左上角的标题标签拖动，可带着整组卡片一起平移。</li>
-            <li><strong>三合一整理菜单（就近对齐 ▾）</strong>：默认点「<strong>就近对齐</strong>」保留你的四向摆位，只微调齐平与解重叠；点右侧 <strong>▾</strong> 还可选「<strong>🧲 课题块紧凑拼合</strong>」（锁住各课题内部摆位拉近间距）或「<strong>🌿 向右树状重排</strong>」，均支持「<strong>↩ 撤销排版</strong>」。单卡拖动时带极轻的 4px 参考线（按住 <strong>Alt</strong> 临时关闭）。</li>
-            <li><strong>视野与分层总览</strong>：滚轮上下平移、<strong>Ctrl + 滚轮</strong>缩放；工具栏提供「<strong>⛶ 铺满</strong>」（缩放铺满当前窗口）与「<strong>⌖ 起点</strong>」；总览下切换 <strong>2级 | 3级 | 全部</strong> 时会自动无损收紧/拉开课题间距，不改写原坐标。</li>
-            <li><strong>快捷编辑与连线标注</strong>：双击卡片标题原地改名；点击或右键任意连线可添加<strong>简短文字标注</strong>（如「失败转方案」「支撑机理」），不填则保持空白。</li>
+            <li><strong>四向拉线与新建</strong>：鼠标移到主题或任务卡片时，四边会浮现圆点；拖向另一卡片即可连线，拖到空白处松手可直接在落点新建卡片。</li>
+            <li><strong>批量拖动与整组平移</strong>：按住 <strong>Shift + 拖框</strong>（或 Shift 点选）可框选多张卡片批量移动；总览下按住课题框左上角标签可整组平移。</li>
+            <li><strong>整理与对齐</strong>：点「<strong>就近对齐</strong>」微调齐平并解重叠，点右侧 <strong>▾</strong> 可选「<strong>课题块紧凑拼合</strong>」，均支持「<strong>撤销排版</strong>」；单卡拖动时按住 <strong>Alt</strong> 可临时关闭对齐吸附。</li>
+            <li><strong>视野控制</strong>：滚轮平移、<strong>Ctrl + 滚轮</strong>缩放，右下角悬浮栏提供撤销/重做、缩放、<strong>铺满</strong>与<strong>起点</strong>；双击标题可原地改名，点击连线可添加文字标注。</li>
           </ul>
         </div>
 
         <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2">
-          <div class="font-bold text-slate-800 text-[13.5px]">🎨 2. 卡片状态、连线与日期说明</div>
+          <div class="font-bold text-slate-800 text-[13.5px]">2. 卡片状态、连线与日期说明</div>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-[12.5px]">
             <div class="space-y-1">
-              <div class="font-semibold text-slate-600">卡片外观区分</div>
-              <div><span class="inline-block px-1.5 py-0.2 rounded bg-white text-indigo-700 font-semibold text-[11px]" style="box-shadow:0 0 0 2px rgba(99,102,241,.58)">靛蓝柔光晕</span> = 当前选中卡片；左侧色条 = 灰待办 / 靛蓝进行中 / 绿已完成，淡色「等前置」= 前置未完成</div>
-              <div><span class="inline-block px-1.5 py-0.2 rounded border-2 border-indigo-500 bg-indigo-50 text-indigo-800 font-semibold text-[11px]">▶ 靛蓝底框</span> = 正在「进行中」</div>
-              <div><span class="inline-block px-1.5 py-0.2 rounded border border-emerald-300 bg-emerald-50 text-slate-400 font-semibold text-[11px]">柔和浅绿字</span> = 「已完成」（浅色清爽无删除线）</div>
+              <div class="font-semibold text-slate-600">卡片外观</div>
+              <div><span class="inline-block px-1.5 py-0.2 rounded bg-white text-indigo-700 font-semibold text-[11px]" style="box-shadow:0 0 0 2px #4f46e5">靛蓝外光晕</span> = 当前选中卡片</div>
+              <div><span class="inline-block px-1.5 py-0.2 rounded border-2 border-indigo-500 bg-indigo-50 text-indigo-800 font-semibold text-[11px]">靛蓝底框</span> = 进行中</div>
+              <div><span class="inline-block px-1.5 py-0.2 rounded border-2 border-emerald-400 bg-emerald-50 text-emerald-800 font-semibold text-[11px]">翠绿底框</span> = 已完成</div>
             </div>
             <div class="space-y-1">
-              <div class="font-semibold text-slate-600">连线颜色 & 卡片右下角日期</div>
-              <div class="flex items-center gap-2"><span class="inline-block w-5 h-0.5 bg-indigo-600"></span><span><strong>靛蓝流动线</strong>：进行中 · <strong class="text-emerald-700">森林绿</strong>：已完成 · <strong class="text-slate-500">冷灰</strong>：待办</span></div>
-              <div><span class="text-slate-400 font-mono">26.11.20</span> 淡灰无底色 = 创建日期</div>
-              <div><span class="px-1.5 py-0.2 rounded bg-rose-100 text-rose-700 font-semibold font-mono">红底</span> 逾期 · <span class="px-1.5 py-0.2 rounded bg-amber-100 text-amber-800 font-semibold font-mono">橙底</span> 今明 · <span class="px-1.5 py-0.2 rounded bg-indigo-100 text-indigo-700 font-mono">蓝底</span> 7天内 · <span class="px-1.5 py-0.2 rounded bg-sky-100 text-sky-800 font-mono">天蓝</span> 7天后</div>
+              <div class="font-semibold text-slate-600">连线颜色与日期</div>
+              <div class="flex items-center gap-2"><span class="inline-block w-5 h-0.5 bg-indigo-600"></span><span><strong>靛蓝流动线</strong>：进行中 · <strong class="text-emerald-700">翠绿</strong>：已完成 · <strong class="text-slate-500">灰线</strong>：待办</span></div>
+              <div><span class="text-slate-400 font-mono">26.11.20</span> 灰色 = 创建日期</div>
+              <div><span class="px-1.5 py-0.2 rounded bg-rose-100 text-rose-700 font-semibold font-mono">红底</span> 逾期 · <span class="px-1.5 py-0.2 rounded bg-amber-100 text-amber-800 font-semibold font-mono">橙底</span> 今明 · <span class="px-1.5 py-0.2 rounded bg-indigo-100 text-indigo-700 font-semibold font-mono">蓝底</span> 7天内 · <span class="px-1.5 py-0.2 rounded bg-sky-100 text-sky-800 font-semibold font-mono">天蓝</span> 7天后</div>
             </div>
           </div>
         </div>
 
         <div class="p-3.5 rounded-xl bg-indigo-50/60 border border-indigo-200/70 space-y-1.5">
-          <div class="font-bold text-indigo-900 text-[13.5px]">⌨️ 快捷键速览（2026-12-02 新增）</div>
+          <div class="font-bold text-indigo-900 text-[13.5px]">3. 快捷键速览</div>
           <ul class="space-y-1 text-[12.5px] text-slate-700 pl-4" style="list-style: disc;">
-            <li><strong>Ctrl/⌘+Z</strong> 撤销 · <strong>Ctrl/⌘+Shift+Z / Ctrl+Y</strong> 重做（画布工具条也有对应按钮）</li>
-            <li><strong>Ctrl/⌘+Enter</strong> 新建卡片 · <strong>Ctrl/⌘+D</strong> 复制选中卡片 · <strong>Delete</strong> 删除进回收站（可恢复）</li>
-            <li><strong>方向键</strong> 微调选中卡片位置（<strong>Shift</strong> 加速）· <strong>空格 + 拖拽</strong> 平移画布 · <strong>F</strong> 铺满窗口 · <strong>Ctrl/⌘+K</strong> 搜索节点</li>
-            <li><strong>1 / 2 / 3</strong> 切换 分栏 / 全屏导图 / 近期看板 · <strong>Ctrl/⌘+S</strong> 立即保存同步 · <strong>Esc</strong> 逐层取消</li>
-            <li>前置未完成的待办卡片会<strong>淡色显示「等前置」</strong>并在看板沉底（不禁止开工）；右键卡片可选「<strong>专注此任务</strong>」绑定番茄钟，完成后专注记录可写回卡片备注。</li>
+            <li><strong>Ctrl/⌘+Z</strong> 撤销 · <strong>Ctrl/⌘+Shift+Z / Ctrl+Y</strong> 重做 · <strong>Ctrl/⌘+K</strong> 搜索节点</li>
+            <li><strong>Ctrl/⌘+Enter</strong> 新建卡片 · <strong>Ctrl/⌘+D</strong> 复制选中卡片 · <strong>Delete</strong> 删除进回收站</li>
+            <li><strong>方向键</strong> 微调卡片位置（<strong>Shift</strong> 加速）· <strong>空格 + 拖拽</strong> 平移画布 · <strong>F</strong> 铺满窗口</li>
+            <li><strong>1 / 2 / 3</strong> 切换 分栏 / 全屏导图 / 近期看板 · <strong>Ctrl/⌘+S</strong> 立即同步 · <strong>Esc</strong> 逐层取消</li>
           </ul>
         </div>
 
         <div class="p-3.5 rounded-xl bg-emerald-50/60 border border-emerald-200/70 space-y-1.5">
-          <div class="font-bold text-emerald-900 text-[13.5px]">📋 3. 近期看板 · 📝 纯便签 · 🍅 番茄钟 · 📅 倒计日</div>
+          <div class="font-bold text-emerald-900 text-[13.5px]">4. 看板、本月排期、便签、番茄钟与外观</div>
           <ul class="space-y-1 text-[12.5px] text-slate-700 pl-4" style="list-style: disc;">
-            <li><strong>四象限看板</strong>：按 <strong>重点攻坚 / 正在推进 / 常规待办 / 已完成</strong> 展示，点左上角统计数字可单框聚焦。</li>
-            <li><strong>📝 纯便签墙与「记一笔」</strong>：右侧看板的「<strong>记一笔</strong>」默认存为暖黄色纯便签（置顶露出最新 3 条，不混入待办统计），完整列表在顶部「<strong>📝 便签</strong>」页，支持换色、置顶、原地编辑及一键「<strong>↗ 转为正式卡片</strong>」。</li>
-            <li><strong>🍅 番茄钟 & 📅 倒计日</strong>：番茄钟切页后后台持续计时并显示在标签页标题；倒计日与便签均自动同步至手机端。</li>
+            <li><strong>四象限与本月排期</strong>：近期看板支持四象限、列表及迷你月历排期，点选日期可筛选当天任务与倒计日。</li>
+            <li><strong>纯便签与番茄钟</strong>：便签清空内容失焦即删除，支持一键转为正式卡片；右键卡片可选「专注此任务」绑定番茄钟。</li>
+            <li><strong>外观与导出</strong>：点顶栏「外观」可切换配色皮肤或上传本地画布背景图；点「导出」可生成文字版、汇报长图与脉络图。</li>
           </ul>
         </div>
 
         <div class="p-3.5 rounded-xl bg-amber-50/70 border border-amber-200/80 space-y-1.5">
-          <div class="font-bold text-amber-900 text-[13.5px]">☁️ 4. 无感双端同步、智能合并与 7 天备份</div>
+          <div class="font-bold text-amber-900 text-[13.5px]">5. 双端同步与 15 天每日备份</div>
           <ul class="space-y-1 text-[12.5px] text-slate-700 pl-4" style="list-style: disc;">
-            <li><strong>无感拉取 + 三方智能合并</strong>：一端有改动而另一端未改时，切回窗口或点同步会<strong>静默拉取不弹窗</strong>；两端改了不同卡片/便签或电脑拖了坐标、手机改了状态时会自动合并，真冲突时提供「<strong>✨ 智能合并两端</strong>」。</li>
-            <li><strong>自动保存与 7 天备份</strong>：停手后自动写入本地文件夹（约 <strong>3.5 秒</strong>防抖）并同步 GitHub（约 <strong>5 秒</strong>防抖）（同时自动留存本地与云端近 7 天每日备份），随时可按 <strong>Ctrl + S</strong> 立即同步。</li>
-            <li><strong>数据中心、安全与离线运行</strong>：本页面已内置全部原生 CSS、<strong>0 第三方网络依赖</strong>，断网也能完整使用；GitHub 同步请使用仅授单仓库 Contents 权限的细粒度 PAT，设备丢失或口令泄漏请立即在 GitHub 吊销。点右上角 <strong>⚙ 数据</strong> 可管理本地文件夹、口令与 Edge 启动器。</li>
+            <li><strong>自动保存与备份</strong>：停手后本地文件夹约 <strong>3.5 秒</strong>、GitHub 约 <strong>5 秒</strong>自动保存，双端均自动保留近 <strong>15 天</strong>每日备份。</li>
+            <li><strong>智能合并与离线运行</strong>：两端修改不同条目时自动三方合并；单文件纯离线运行，断网也可完整使用。</li>
           </ul>
         </div>
       </div>
@@ -3398,6 +3509,7 @@
         window.removeEventListener('blur', cleanup);
         if (document.body && document.body.classList) document.body.classList.remove('is-wiring');
         updateSnapTargetDomHighlight(null);
+        if (appState.interactionMode === 'wire') appState.interactionMode = 'idle';
         if (appState.wiringCleanup === cleanup) appState.wiringCleanup = null;
       };
 
@@ -3519,6 +3631,7 @@
         window.removeEventListener('blur', cleanup);
         if (document.body && document.body.classList) document.body.classList.remove('is-wiring');
         updateSnapTargetDomHighlight(null);
+        if (appState.interactionMode === 'wire') appState.interactionMode = 'idle';
         if (appState.wiringCleanup === cleanup) appState.wiringCleanup = null;
       };
 
@@ -4099,8 +4212,8 @@
     // 分类排序：右键上移/下移 + 侧栏拖拽
     // =========================================================================
     function reindexCategoryOrder() {
+      // 左侧课题排序只维护列表顺序，绝不改动画布里已有课题与卡片的坐标
       appState.data.categories.forEach((c, i) => { c.order = i; });
-      syncHubPositions();
     }
 
     // 多课题「瀑布流紧凑拼图（Masonry / Skyline 2D Tight Packing）」引擎：
@@ -6586,13 +6699,8 @@
       appState.viewingArchivedCatId = null;
       appState.selectedCategoryId = catId;
       renderAll();
-      if (catId === 'all') {
-        // 全部主题总览：整体自适应（保留原有铺满行为）
-        centerVisibleGraphInViewport(false);
-      } else {
-        // 单个课题：区域重心居中
-        centerCategoryInViewport(catId);
-      }
+      // 切换全部主题或单课题均默认铺满居中
+      centerVisibleGraphInViewport(true);
     }
 
     // 旧入口保留：统一走确认弹窗
@@ -7238,7 +7346,6 @@
       appState.draggedDomEl = null;
       appState.isMarqueeSelecting = false;
       appState.isPanningCanvas = false;
-      if (appState.interactionMode !== 'wire') appState.interactionMode = 'idle';
       appState.isPinchZooming = false;
       appState.pinchStart = null;
       appState.alignGuides = [];
@@ -7479,7 +7586,7 @@
         appState.zoom = newZ;
         applyStageTransform();
       }, { passive: false });
-      const endPinch = () => { appState.isPinchZooming = false; appState.pinchStart = null; };
+      const endPinch = () => { appState.isPinchZooming = false; appState.pinchStart = null; if (appState.interactionMode === 'pinch') appState.interactionMode = 'idle'; };
       vp.addEventListener('touchend', endPinch, { passive: true });
       vp.addEventListener('touchcancel', endPinch, { passive: true });
       window.addEventListener('blur', endPinch);
@@ -7525,11 +7632,12 @@
         }
       } else if (appState.draggingHubId) {
         moved = getCategoryById(appState.draggingHubId);
-        if (moved) { moved.hubX -= stepX / z; moved.hubY -= stepY / z; }
+        if (moved) { moved.hubX -= worldDx; moved.hubY -= worldDy; }
       }
       if (moved && appState.draggedDomEl && appState.draggedDomEl.style) {
-        appState.draggedDomEl.style.left = (moved.x !== undefined ? moved.x : moved.hubX) + 'px';
-        appState.draggedDomEl.style.top = (moved.y !== undefined ? moved.y : moved.hubY) + 'px';
+        const ro = getCatRenderOffset(moved.categoryId || moved.id);
+        appState.draggedDomEl.style.left = ((moved.x !== undefined ? moved.x : moved.hubX) + ro.dx) + 'px';
+        appState.draggedDomEl.style.top = ((moved.y !== undefined ? moved.y : moved.hubY) + ro.dy) + 'px';
       }
       applyStageTransform();
     }
@@ -7889,7 +7997,13 @@
         appState.isPanningCanvas = false;
         const vp = document.getElementById('canvasViewport');
         if (vp) vp.style.cursor = '';
+        const endX = e && typeof e.clientX === 'number' ? e.clientX : null;
+        const endY = e && typeof e.clientY === 'number' ? e.clientY : null;
+        if (endX != null && endY != null && appState.canvasClickStart && Math.hypot(endX - appState.canvasClickStart.x, endY - appState.canvasClickStart.y) > 5) {
+          appState.lastDragEndInfo = { x: endX, y: endY, t: Date.now() };
+        }
       }
+      if (appState.interactionMode !== 'wire') appState.interactionMode = 'idle';
     }
 
     window.addEventListener('mouseup', finishDragOrPan);
@@ -7912,7 +8026,8 @@
       deleteCatModal: () => closeDeleteCatModal(),
       memoModal: () => closeMemoModal(),
       exportRecordModal: () => closeExportRecordModal(),
-      pomoAlertModal: () => closePomoAlertModal()
+      pomoAlertModal: () => closePomoAlertModal(),
+      appearanceModal: () => closeAppearanceModal()
     };
     const MODAL_IDS = Object.keys(MODAL_CLOSE_FNS);
     function closeTopModal() {
@@ -8573,13 +8688,18 @@
         showToast('已更新课题');
         return;
       }
-      const baseY = 100 + appState.data.categories.length * 320;
+      // 新建课题放到当前所有活跃课题/卡片最下方空位，不动已有课题坐标
+      const activeCatsNow = getActiveCategories();
+      const activeTasksNow = getActiveTasks();
+      const allBottoms = activeCatsNow.map(c => (c.hubY || 0) + HUB_H)
+        .concat(activeTasksNow.map(t => (t.y || 0) + getNodeHeight(t)));
+      const baseY = allBottoms.length ? Math.round(Math.max(...allBottoms) + 88) : 100;
       const newCat = {
         id: 'cat-' + Date.now(),
         name,
         target,
         color,
-        hubX: 50,
+        hubX: 60,
         hubY: baseY,
         order: appState.data.categories.length,
         archived: false,
@@ -8676,91 +8796,6 @@
       renderGraphCanvas();
       centerVisibleGraphInViewport(false);
       if (showMsg) showToast('🧲 已紧凑拼合各课题块（内部四向摆位完整保留，可点「撤销排版」还原）');
-    }
-
-    // 备选：经典从左到右层级脉络树状重排（带单课题原地锚定 + 撤销）
-    function autoLayoutTreeClassic(showMsg = true) {
-      saveLayoutUndoSnapshot();
-      const targetCategories = getVisibleCanvasCategories();
-      const isCompactOverview = !appState.viewingArchivedCatId && appState.selectedCategoryId === 'all' && targetCategories.length >= 2;
-      const singleCatAnchor = (targetCategories.length === 1 && Number.isFinite(targetCategories[0].hubX) && Number.isFinite(targetCategories[0].hubY))
-        ? { hubX: targetCategories[0].hubX, hubY: targetCategories[0].hubY } : null;
-
-      const LEVEL_GAP_X = isCompactOverview ? 288 : 304;
-      const SIBLING_GAP_Y = isCompactOverview ? 14 : 18;
-      const BRANCH_GAP_Y = isCompactOverview ? 22 : 28;
-      const HUB_GAP = isCompactOverview ? 48 : 56;
-      const CAT_GAP_Y = 48;
-      let currentCatTopY = 60;
-
-      targetCategories.forEach(cat => {
-        const catTasks = appState.data.tasks.filter(t => t.categoryId === cat.id);
-        if (catTasks.length === 0) {
-          cat.hubX = 80;
-          cat.hubY = currentCatTopY;
-          currentCatTopY += HUB_H + CAT_GAP_Y;
-          return;
-        }
-        const catSet = new Set(catTasks.map(t => t.id));
-        const sameParents = (t) => getTaskDeps(t).map(id => getTaskById(id)).filter(p => p && catSet.has(p.id));
-        const rankMap = {};
-        const rankOf = (t, vis = new Set()) => {
-          if (rankMap[t.id] !== undefined) return rankMap[t.id];
-          if (vis.has(t.id)) return 0;
-          vis.add(t.id);
-          let maxR = 0;
-          sameParents(t).forEach(p => { maxR = Math.max(maxR, rankOf(p, new Set(vis)) + 1); });
-          rankMap[t.id] = maxR;
-          return maxR;
-        };
-        catTasks.forEach(t => rankOf(t));
-        const treeChildren = new Map();
-        catTasks.forEach(t => treeChildren.set(t.id, []));
-        catTasks.forEach(t => {
-          const ps = sameParents(t);
-          if (ps.length === 0) return;
-          ps.sort((a, b) => rankMap[b.id] - rankMap[a.id]);
-          treeChildren.get(ps[0].id).push(t);
-        });
-        const roots = catTasks.filter(t => sameParents(t).length === 0);
-        const layoutSub = (node, topY) => {
-          const kids = treeChildren.get(node.id) || [];
-          const h = getNodeHeight(node);
-          if (kids.length === 0) { node.y = Math.round(topY); return { top: node.y, bottom: node.y + h }; }
-          let cy = topY, minT = Infinity, maxB = -Infinity;
-          kids.forEach(k => {
-            const box = layoutSub(k, cy);
-            minT = Math.min(minT, box.top);
-            maxB = Math.max(maxB, box.bottom);
-            cy = box.bottom + SIBLING_GAP_Y;
-          });
-          node.y = kids.length === 1 ? kids[0].y : Math.round((kids[0].y + kids[kids.length - 1].y) / 2);
-          return { top: Math.min(node.y, minT), bottom: Math.max(node.y + h, maxB) };
-        };
-        let by = currentCatTopY;
-        roots.forEach(r => { const box = layoutSub(r, by); by = box.bottom + BRANCH_GAP_Y; });
-        const baseHubX = 80;
-        catTasks.forEach(t => { t.x = baseHubX + HUB_W + HUB_GAP + (rankMap[t.id] || 0) * LEVEL_GAP_X; });
-        cat.hubX = baseHubX;
-        cat.hubY = roots.length ? Math.round((roots[0].y + roots[roots.length - 1].y) / 2 + PORT_OFFSET_Y - 38) : currentCatTopY;
-        currentCatTopY = Math.max(cat.hubY + HUB_H, ...catTasks.map(t => t.y + getNodeHeight(t))) + CAT_GAP_Y;
-      });
-
-      if (singleCatAnchor) {
-        const cat = targetCategories[0];
-        const dx = Math.round(singleCatAnchor.hubX - cat.hubX);
-        const dy = Math.round(singleCatAnchor.hubY - cat.hubY);
-        if (dx || dy) {
-          cat.hubX += dx; cat.hubY += dy;
-          appState.data.tasks.filter(t => t.categoryId === cat.id).forEach(t => { t.x += dx; t.y += dy; });
-        }
-      } else if (isCompactOverview) {
-        syncHubPositions();
-      }
-      saveState();
-      renderGraphCanvas();
-      applyStageTransform();
-      if (showMsg) showToast('🌿 已按向右层级脉络重排（可点「撤销排版」还原）');
     }
 
     function fitCanvasToScreen() {
@@ -9075,7 +9110,7 @@
       showToast('已从 .bak 快照恢复并同步缓存，自动写入重新启用');
     }
 
-    const BACKUP_KEEP_DAYS = 7;
+    const BACKUP_KEEP_DAYS = 15;
 
     // 每天一个文件，当天多次保存会覆盖成最新状态；超过 7 天的自动删除
     function writeDailyBackup(dir, jsonText) {
@@ -12491,8 +12526,197 @@
       img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
     }
 
+    // =========================================================================
+    // 🎨 外观皮肤与本地自定义画布背景图（IndexedDB 独立存储，不占用同步 JSON）
+    // =========================================================================
+    const APPEARANCE_CFG_KEY = 'lly_appearance_cfg_v1';
+    const CUSTOM_BG_IDB_KEY = 'lly_custom_bg_image_v1';
+    const THEME_SKINS = [
+      { id: 'default', name: '极简科研蓝', top: '#0f172a', bg: '#e6ecf4', accent: '#4f46e5' },
+      { id: 'sakura',  name: '樱花奶油粉', top: '#4a1d34', bg: '#fdf2f6', accent: '#ec4899' },
+      { id: 'bear',    name: '暖棕奶熊',   top: '#3f2b1d', bg: '#f7f2ea', accent: '#d97706' },
+      { id: 'mecha',   name: '机甲深蓝',   top: '#0b1324', bg: '#dde5f0', accent: '#2563eb' },
+      { id: 'sunset',  name: '落日焰橙',   top: '#1c1917', bg: '#f6efe9', accent: '#ea580c' }
+    ];
+    let appearanceCfg = { theme: 'default', opacity: 35, blur: 0, size: 'cover', bgName: '' };
+    let customBgDataUrl = '';
+
+    function loadAppearanceConfig() {
+      try {
+        const raw = localStorage.getItem(APPEARANCE_CFG_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            appearanceCfg = Object.assign({ theme: 'default', opacity: 35, blur: 0, size: 'cover', bgName: '' }, parsed);
+          }
+        }
+      } catch (e) {}
+    }
+
+    function saveAppearanceConfig() {
+      try { localStorage.setItem(APPEARANCE_CFG_KEY, JSON.stringify(appearanceCfg)); } catch (e) {}
+    }
+
+    function saveCustomBgToIdb(dataUrl) {
+      return dirIdb((db, resolve) => {
+        const tx = db.transaction('kv', 'readwrite');
+        if (dataUrl) tx.objectStore('kv').put(dataUrl, CUSTOM_BG_IDB_KEY);
+        else tx.objectStore('kv').delete(CUSTOM_BG_IDB_KEY);
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => resolve(false);
+      });
+    }
+
+    function loadCustomBgFromIdb() {
+      return dirIdb((db, resolve) => {
+        const req = db.transaction('kv', 'readonly').objectStore('kv').get(CUSTOM_BG_IDB_KEY);
+        req.onsuccess = () => resolve(req.result || '');
+        req.onerror = () => resolve('');
+      });
+    }
+
+    function applyAppearance() {
+      THEME_SKINS.forEach(s => {
+        if (s.id !== 'default') document.body.classList.remove('theme-' + s.id);
+      });
+      if (appearanceCfg.theme && appearanceCfg.theme !== 'default') {
+        document.body.classList.add('theme-' + appearanceCfg.theme);
+      }
+      const layer = document.getElementById('canvasCustomBgLayer');
+      if (layer) {
+        if (customBgDataUrl) {
+          layer.classList.remove('hidden');
+          layer.style.backgroundImage = `url("${customBgDataUrl}")`;
+          layer.style.backgroundSize = appearanceCfg.size === 'contain' ? 'contain' : 'cover';
+          layer.style.opacity = String(Math.max(0.05, Math.min(1, (Number(appearanceCfg.opacity) || 35) / 100)));
+          layer.style.filter = (Number(appearanceCfg.blur) || 0) > 0 ? `blur(${Number(appearanceCfg.blur)}px)` : 'none';
+        } else {
+          layer.classList.add('hidden');
+          layer.style.backgroundImage = '';
+        }
+      }
+    }
+
+    function renderAppearanceModalUI() {
+      const grid = document.getElementById('skinCardGrid');
+      if (grid) {
+        grid.innerHTML = THEME_SKINS.map(s => {
+          const active = appearanceCfg.theme === s.id;
+          return `<button type="button" onclick="selectAppearanceTheme('${s.id}')" class="skin-card ${active ? 'is-active' : ''}">
+            <span class="skin-preview">
+              <span style="height:10px;background:${s.top};display:block;"></span>
+              <span style="flex:1;background:${s.bg};display:flex;align-items:center;justify-content:center;"><span style="width:18px;height:6px;border-radius:3px;background:${s.accent};"></span></span>
+            </span>
+            <span class="truncate">${s.name}</span>
+          </button>`;
+        }).join('');
+      }
+      const opRange = document.getElementById('bgOpacityRange');
+      const opVal = document.getElementById('bgOpacityVal');
+      const blRange = document.getElementById('bgBlurRange');
+      const blVal = document.getElementById('bgBlurVal');
+      const szSel = document.getElementById('bgSizeSelect');
+      const stTxt = document.getElementById('customBgStatusText');
+      const clrBtn = document.getElementById('clearCustomBgBtn');
+      if (opRange) opRange.value = String(appearanceCfg.opacity ?? 35);
+      if (opVal) opVal.textContent = `${appearanceCfg.opacity ?? 35}%`;
+      if (blRange) blRange.value = String(appearanceCfg.blur ?? 0);
+      if (blVal) blVal.textContent = `${appearanceCfg.blur ?? 0}px`;
+      if (szSel) szSel.value = appearanceCfg.size || 'cover';
+      if (stTxt) stTxt.textContent = customBgDataUrl ? `已启用：${appearanceCfg.bgName || '自定义本地图片'}` : '未设置背景图（支持 JPG / PNG / WebP）';
+      if (clrBtn) clrBtn.classList.toggle('hidden', !customBgDataUrl);
+    }
+
+    function openAppearanceModal() {
+      const m = document.getElementById('appearanceModal');
+      if (!m) return;
+      renderAppearanceModalUI();
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeAppearanceModal() {
+      const m = document.getElementById('appearanceModal');
+      if (!m) return;
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function selectAppearanceTheme(themeId) {
+      appearanceCfg.theme = THEME_SKINS.some(s => s.id === themeId) ? themeId : 'default';
+      saveAppearanceConfig();
+      applyAppearance();
+      renderAppearanceModalUI();
+    }
+
+    function updateCustomBgSetting(key, val) {
+      appearanceCfg[key] = val;
+      saveAppearanceConfig();
+      applyAppearance();
+      renderAppearanceModalUI();
+    }
+
+    function triggerCustomBgUpload() {
+      const inp = document.createElement('input');
+      inp.type = 'file';
+      inp.accept = 'image/*';
+      inp.onchange = () => {
+        const f = inp.files && inp.files[0];
+        if (!f) return;
+        if (f.size > 12 * 1024 * 1024) {
+          showToast('图片超过 12MB，建议压缩后再设为背景');
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = async () => {
+          customBgDataUrl = String(reader.result || '');
+          appearanceCfg.bgName = f.name;
+          saveAppearanceConfig();
+          await saveCustomBgToIdb(customBgDataUrl);
+          applyAppearance();
+          renderAppearanceModalUI();
+          showToast('✓ 已设置自定义画布背景图（仅保存在本机）');
+        };
+        reader.readAsDataURL(f);
+      };
+      inp.click();
+    }
+
+    async function clearCustomBgImage() {
+      customBgDataUrl = '';
+      appearanceCfg.bgName = '';
+      saveAppearanceConfig();
+      await saveCustomBgToIdb('');
+      applyAppearance();
+      renderAppearanceModalUI();
+      showToast('已清除自定义背景图');
+    }
+
+    async function resetAppearanceDefaults() {
+      appearanceCfg = { theme: 'default', opacity: 35, blur: 0, size: 'cover', bgName: '' };
+      customBgDataUrl = '';
+      saveAppearanceConfig();
+      await saveCustomBgToIdb('');
+      applyAppearance();
+      renderAppearanceModalUI();
+      showToast('已恢复默认外观');
+    }
+
+    async function initAppearance() {
+      loadAppearanceConfig();
+      applyAppearance();
+      try {
+        const savedBg = await loadCustomBgFromIdb();
+        if (savedBg) {
+          customBgDataUrl = savedBg;
+          applyAppearance();
+        }
+      } catch (e) {}
+    }
+
     window.onload = async () => {
       // 多标签互斥锁最先竞争并等待首次判定完成：确保任何本地/云端读写开始前已明确只读态
+      initAppearance();
       await startWorkspaceLockWatch();
       await loadState();
       if (window.innerWidth < 768) {
@@ -12503,7 +12727,7 @@
       renderAll();
       setAppView(appState.currentView);
       if (window.innerWidth >= 768) {
-        centerVisibleGraphInViewport(false);
+        centerVisibleGraphInViewport(true);
       }
       const localStatus = await initDataDir();
       if (localStatus !== 'conflict' && localStatus !== 'error' && localStatus !== 'readonly') {
